@@ -305,6 +305,7 @@ Source: docs/prd.md
 - [ ] AC1 — L'admin ajoute, renomme et supprime une partie commune, rattachée soit à la résidence, soit à un immeuble.
 - [ ] AC2 — Les lieux proposés au signalement (s02) reflètent la liste à jour.
 - [ ] AC3 — Une partie commune qui a des incidents ne peut pas être supprimée ; elle peut être désactivée et n'est alors plus proposée.
+- [ ] AC4 — Le changement de rattachement (résidence ↔ immeuble) d'une partie commune qui a des incidents est refusé.
 
 ### Dependencies
 s09.
@@ -417,7 +418,7 @@ Source: docs/prd.md
 - [ ] AC1 — Le gestionnaire signale un incident (titre, description, catégorie, lieu, une photo facultative) dans une partie commune ou un lot d'une résidence de son portefeuille. L'admin du cabinet le peut dans toutes les résidences du cabinet.
 - [ ] AC2 — Un lieu hors du portefeuille du gestionnaire, ou d'un autre cabinet, est refusé côté serveur, même par une requête forgée hors de l'interface.
 - [ ] AC3 — Le gestionnaire peut désigner le résident pour le compte duquel il signale, parmi les résidents validés de la résidence. Pour un incident privatif, la désignation est obligatoire, et seuls les résidents de ce lot peuvent être désignés.
-- [ ] AC4 — Le résident désigné est traité comme l'auteur de l'incident : même visibilité, l'incident apparaît dans ses « Mes incidents », il reçoit les notifications de l'auteur (s28) et peut confirmer ou rouvrir (s37).
+- [ ] AC4 — Le résident désigné a sur l'incident la même visibilité que l'auteur, et l'incident apparaît dans ses « Mes incidents ». Les stories suivantes (s28, s37) le traitent aussi comme l'auteur.
 - [ ] AC5 — L'incident indique qu'il a été saisi par le gestionnaire, et pour le compte de qui.
 - [ ] AC6 — Un résident ne peut pas signaler pour le compte d'un autre.
 
@@ -474,7 +475,7 @@ Source: docs/prd.md
 s16.
 
 ### Agentic notes
-- **Complexité 5, maintenue par décision humaine du 2026-12-03 :** la reprise des données (AC5) ne se découpe pas davantage. Le découpage a isolé la migration dans cette seule story ; elle relève du parcours `full` et va dans un commit à part, qu'on peut annuler seul. Séparer la migration du changement de cycle donnerait deux morceaux sans valeur propre.
+- **Complexité 5, maintenue par décision humaine du 2026-12-03 :** la reprise des données (AC5) ne se découpe pas davantage. Le découpage a isolé la migration dans cette seule story ; elle relève du parcours `full` et va dans un commit à part, qu'on peut annuler seul. Séparer la migration du changement de cycle donnerait deux morceaux sans valeur propre. Exception à la règle « un 5 se découpe » confirmée explicitement par le responsable produit le 2026-12-03, en connaissance de l'écart à la méthode.
 - **Hors périmètre reste ici**, et non dans une story à part : il remplace « Rejeté ». Sans lui, le gestionnaire ne pourrait plus rejeter un incident entre le ship de cette story et celui de la suivante.
 - **Table des transitions** (le diagramme du brief, `docs/brief-diagrams/cycle-de-vie-incident.png`, plus deux écarts décidés le 2026-12-03). Chaque story suivante n'active que les siennes :
 
@@ -769,7 +770,7 @@ Source: docs/prd.md
 4
 
 ### Acceptance criteria
-- [ ] AC1 — L'auteur et les abonnés d'un incident reçoivent un email à chaque changement de statut.
+- [ ] AC1 — L'auteur, le résident désigné (s61) et les abonnés d'un incident reçoivent un email à chaque changement de statut.
 - [ ] AC2 — Le gestionnaire du portefeuille reçoit un email quand un artisan refuse une mission.
 - [ ] AC3 — L'email ne contient que ce que le destinataire a le droit de voir : aucun commentaire interne, aucune donnée de devis pour un résident.
 - [ ] AC4 — Les emails sont envoyés en asynchrone. Une panne du fournisseur ne bloque pas le changement de statut.
@@ -993,12 +994,12 @@ Source: docs/prd.md
 3
 
 ### Acceptance criteria
-- [ ] AC1 — L'auteur d'un incident « Résolu » confirme la résolution, et l'incident passe « Clôturé ».
+- [ ] AC1 — L'auteur, ou le résident désigné (s61), d'un incident « Résolu » confirme la résolution, et l'incident passe « Clôturé ».
 - [ ] AC2 — Sans réponse 7 jours après « Résolu », l'incident passe « Clôturé » automatiquement.
-- [ ] AC3 — L'auteur rouvre un incident dans les 15 jours qui suivent son passage « Résolu », avec un commentaire obligatoire, qu'il soit encore « Résolu » ou déjà « Clôturé » automatiquement (AC2). L'incident repasse « Assigné », ou « Qualifié » s'il avait été résolu sans artisan (s56 AC4).
+- [ ] AC3 — L'auteur, ou le résident désigné (s61), rouvre un incident dans les 15 jours qui suivent son passage « Résolu », avec un commentaire obligatoire, qu'il soit encore « Résolu » ou déjà « Clôturé » automatiquement (AC2). L'incident repasse « Assigné », ou « Qualifié » s'il avait été résolu sans artisan (s56 AC4).
 - [ ] AC4 — Au-delà de 15 jours après « Résolu », la réouverture est refusée.
 - [ ] AC5 — Un incident clôturé sans être passé « Résolu » (Hors périmètre) ne peut pas être rouvert.
-- [ ] AC6 — Seul l'auteur, un gestionnaire du portefeuille ou l'admin du cabinet peut confirmer ou rouvrir.
+- [ ] AC6 — Seul l'auteur, le résident désigné (s61), un gestionnaire du portefeuille ou l'admin du cabinet peut confirmer ou rouvrir.
 
 ### Dependencies
 s24, s28.
@@ -1249,14 +1250,15 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — L'admin fixe la durée de conservation de son cabinet, en mois après la clôture d'un incident, pour les photos et pièces jointes. Sans réglage, une durée par défaut s'applique.
 - [ ] AC2 — Une tâche planifiée supprime du stockage, et leurs métadonnées, les fichiers des incidents clôturés au-delà de cette durée.
-- [ ] AC3 — L'incident reste consultable dans l'historique, sans ses fichiers purgés.
-- [ ] AC4 — Un incident non clôturé n'est jamais purgé.
+- [ ] AC3 — La même tâche efface la description de l'incident et le texte de ses commentaires, et retire le lien vers son auteur et ses abonnés.
+- [ ] AC4 — L'incident reste consultable dans l'historique avec son titre, son lieu, sa catégorie, son statut, ses dates et le montant des devis validés, sans rien de ce qui a été purgé.
+- [ ] AC5 — Un incident non clôturé n'est jamais purgé.
 
 ### Dependencies
-s37.
+s37, s43.
 
 ### Agentic notes
-- **Contrainte RGPD du PRD.** Les durées par défaut et le périmètre exact de la purge (devis ? rapports ? commentaires ?) ne sont pas fixés. Il faut les proposer en research, sans inventer d'obligation légale.
+- **Contrainte RGPD du PRD.** Périmètre de la purge décidé le 2026-12-03 (AC2 à AC4) : fichiers, description, commentaires et liens vers les personnes sont purgés ; titre, lieu, catégorie, statut, dates et montants validés sont gardés pour s43 et s49. La durée par défaut reste à proposer en research, sans inventer d'obligation légale.
 - **Piège :** supprimer le fichier dans le stockage, pas seulement sa ligne en base.
 
 ## Story s48-account-erasure — Suppression du compte sur demande
@@ -1269,7 +1271,7 @@ Source: docs/prd.md
 
 ### Acceptance criteria
 - [ ] AC1 — Le résident demande la suppression de son compte depuis son profil, avec une confirmation.
-- [ ] AC2 — Après suppression, il ne peut plus se connecter, et ses données personnelles (nom, email, téléphone) sont effacées.
+- [ ] AC2 — Après suppression, il ne peut plus se connecter, et ses données personnelles (email, téléphone) sont effacées.
 - [ ] AC3 — Ses incidents privatifs et leurs fichiers sont supprimés.
 - [ ] AC4 — Ses incidents et commentaires dans les parties communes restent visibles, anonymisés.
 - [ ] AC5 — Les photos qu'il a déposées sur des incidents de parties communes sont supprimées.
@@ -1378,7 +1380,7 @@ Source: docs/prd.md
 s02.
 
 ### Agentic notes
-- **Complexité 5, maintenue par décision humaine du 2026-12-03 :** c'est le premier branchement d'un service externe non déterministe, et il ne se découpe pas. Le PRD garde l'IA malgré sa note. Le découpage a sorti l'urgence (s60) et la photo (s53), pour que cette story ne porte que le branchement et une seule suggestion. Séparer le branchement de la suggestion donnerait un morceau sans valeur visible.
+- **Complexité 5, maintenue par décision humaine du 2026-12-03 :** c'est le premier branchement d'un service externe non déterministe, et il ne se découpe pas. Le PRD garde l'IA malgré sa note. Le découpage a sorti l'urgence (s60) et la photo (s53), pour que cette story ne porte que le branchement et une seule suggestion. Séparer le branchement de la suggestion donnerait un morceau sans valeur visible. Exception à la règle « un 5 se découpe » confirmée explicitement par le responsable produit le 2026-12-03, en connaissance de l'écart à la méthode.
 - **Tests :** ils simulent le LLM et ne vérifient jamais la qualité d'une réponse réelle.
 - **Budget :** gratuit, en auto-hébergé ou en mode test. Le choix revient à `/ztp-architect`.
 - **Données personnelles :** la description peut en contenir. Il faut le signaler pour le choix de l'hébergement du modèle (UE en production).
