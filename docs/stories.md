@@ -5,7 +5,7 @@
 
 Source de toutes les stories : `docs/prd.md` (découpage initial). Référence vivante : `docs/brief.md`. Ses critères d'acceptation s'appliquent sauf mention contraire.
 
-Les stories sont ordonnées par dépendance et regroupées par lot du PRD. Une seule exception à l'ordre des lots : s38, voir sa note. Les ids s54 et s55, ajoutés après la première relecture, sont placés à leur rang de dépendance (après s09 et s35) : un id ne se renumérote pas. De même, les ids s56, s59 et s60 viennent du recalibrage des notes du 2026-12-03, qui a découpé les stories notées 5 : s56 suit s16, s59 suit s44, s60 suit s52. L'id s57 n'a jamais été attribué (le découpage prévu a été fusionné dans s56) et s58, retirée du périmètre le 2026-12-03 après relecture, n'est pas réutilisé. s61, ajoutée après cette même relecture, suit s15.
+Les stories sont ordonnées par dépendance et regroupées par lot du PRD. Une seule exception à l'ordre des lots : s38, voir sa note. Les ids s54 et s55, ajoutés après la première relecture, sont placés à leur rang de dépendance (après s09 et s35) : un id ne se renumérote pas. De même, les ids s56, s59 et s60 viennent du recalibrage des notes du 2026-12-03, qui a découpé les stories notées 5 : s56 suit s16, s59 suit s44, s60 suit s62. s62, ajoutée par le découpage de s52 le 2026-12-03, suit s52. L'id s57 n'a jamais été attribué (le découpage prévu a été fusionné dans s56) et s58, retirée du périmètre le 2026-12-03 après relecture, n'est pas réutilisé. s61, ajoutée après cette même relecture, suit s15.
 
 | Lot | Stories |
 |---|---|
@@ -13,7 +13,7 @@ Les stories sont ordonnées par dépendance et regroupées par lot du PRD. Une s
 | 2 — Faire intervenir un artisan, administrer | s07 → s24, dont s54, s56 et s61 |
 | 3 — Réagir vite | s25 → s38, dont s55 |
 | 4 — Gouverner et piloter | s39 → s48, dont s59 |
-| 5 — Intelligence et ouverture | s49 → s53, dont s60 |
+| 5 — Intelligence et ouverture | s49 → s53, dont s60 et s62 |
 
 ---
 
@@ -1361,26 +1361,47 @@ s50.
 - **AC4 est une décision de l'agent.** Le PRD demande que les actions sensibles restent explicites ; les exclure du canal agent est l'option la plus sûre. À confirmer en research.
 - **Piège :** un commentaire de résident qui contient des instructions ne doit déclencher aucune action. Les outils ne font que ce que l'appel demande explicitement.
 
-## Story s52-ai-text-suggestion — Suggestion par IA à partir de la description
+## Story s52-ai-text-suggestion — Suggestion de catégorie à partir de la description
 Source: docs/prd.md
 
 **As a** résident **I want** qu'une catégorie me soit suggérée à partir de ma description **so that** je signale plus vite.
 
 ### Complexity
-5
+3
 
 ### Acceptance criteria
-- [ ] AC1 — Après la saisie de la description, une catégorie suggérée pré-remplit le formulaire.
+- [ ] AC1 — Après la saisie de la description, une catégorie suggérée pré-remplit le formulaire, à partir de mots-clés associés à chaque catégorie.
 - [ ] AC2 — Le résident peut modifier la catégorie suggérée avant de valider.
-- [ ] AC3 — Si la suggestion n'arrive pas en 5 s, le formulaire reste utilisable sans suggestion.
-- [ ] AC4 — Une panne ou une réponse invalide du LLM n'empêche jamais le signalement.
-- [ ] AC5 — Une suggestion hors de la liste des catégories est ignorée.
+- [ ] AC3 — Une description qui ne correspond à aucune catégorie ne pré-remplit rien, et le formulaire reste utilisable.
+- [ ] AC4 — Une suggestion hors de la liste des catégories est ignorée.
 
 ### Dependencies
 s02.
 
 ### Agentic notes
-- **Complexité 5, maintenue par décision humaine du 2026-12-03 :** c'est le premier branchement d'un service externe non déterministe, et il ne se découpe pas. Le PRD garde l'IA malgré sa note. Le découpage a sorti l'urgence (s60) et la photo (s53), pour que cette story ne porte que le branchement et une seule suggestion. Séparer le branchement de la suggestion donnerait un morceau sans valeur visible. Exception à la règle « un 5 se découpe » confirmée explicitement par le responsable produit le 2026-12-03, en connaissance de l'écart à la méthode.
+- **Découpage du 2026-12-03 :** cette story construit le parcours de suggestion sans service externe. Le LLM arrive en s62 et remplace les mots-clés ; les règles restent alors le secours quand le LLM échoue.
+- La table des mots-clés par catégorie est une donnée de configuration, à proposer en research. Elle se teste de façon déterministe.
+- **Écart au PRD, assumé :** le PRD parle de suggestion « par IA ». Cette story seule ne tient pas cette promesse : c'est s62 qui la tient.
+
+## Story s62-ai-llm-suggestion — Suggestion de catégorie par IA
+Source: docs/prd.md
+
+**As a** résident **I want** que la catégorie suggérée vienne d'un modèle qui comprend ma description **so that** la suggestion soit juste même sans mot-clé attendu.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — La catégorie suggérée vient d'un LLM qui reçoit la description.
+- [ ] AC2 — Si le LLM ne répond pas en 5 s, la suggestion par mots-clés (s52) s'applique.
+- [ ] AC3 — Une panne ou une réponse invalide du LLM n'empêche jamais le signalement, et la suggestion par mots-clés s'applique.
+- [ ] AC4 — Une catégorie renvoyée hors de la liste est ignorée.
+
+### Dependencies
+s52.
+
+### Agentic notes
+- **Risque (complexité 4).** C'est le premier branchement d'un service externe non déterministe. Le parcours (pré-remplissage, modification, secours) existe déjà en s52 : cette story n'ajoute que l'intégration.
 - **Tests :** ils simulent le LLM et ne vérifient jamais la qualité d'une réponse réelle.
 - **Budget :** gratuit, en auto-hébergé ou en mode test. Le choix revient à `/ztp-architect`.
 - **Données personnelles :** la description peut en contenir. Il faut le signaler pour le choix de l'hébergement du modèle (UE en production).
@@ -1394,16 +1415,16 @@ Source: docs/prd.md
 3
 
 ### Acceptance criteria
-- [ ] AC1 — Après la saisie de la description, le marquage « urgent » et le type d'urgence (s31) suggérés pré-remplissent le formulaire, avec la catégorie de s52.
+- [ ] AC1 — Après la saisie de la description, le marquage « urgent » et le type d'urgence (s31) suggérés pré-remplissent le formulaire, avec la catégorie de s62.
 - [ ] AC2 — Le résident peut modifier ou retirer l'urgence suggérée avant de valider.
 - [ ] AC3 — Une urgence suggérée et conservée par le résident déclenche le même SMS d'astreinte qu'une urgence saisie à la main.
-- [ ] AC4 — La règle des 5 s, la panne et la réponse invalide s'appliquent comme en s52 ; un type d'urgence hors de la liste est ignoré.
+- [ ] AC4 — La règle des 5 s, la panne et la réponse invalide s'appliquent comme en s62 ; un type d'urgence hors de la liste est ignoré.
 
 ### Dependencies
-s52, s31.
+s62, s31.
 
 ### Agentic notes
-- Réutilise le branchement au LLM de s52, sans en ajouter.
+- Réutilise le branchement au LLM de s62, sans en ajouter.
 - Une suggestion d'urgence n'envoie jamais de SMS seule : seul le signalement validé par le résident le déclenche (AC3).
 - Les tests simulent le LLM.
 
@@ -1417,7 +1438,7 @@ Source: docs/prd.md
 
 ### Acceptance criteria
 - [ ] AC1 — Quand une photo est jointe, elle est transmise avec la description au modèle qui fait la suggestion.
-- [ ] AC2 — La règle des 5 s, ou l'absence de suggestion, s'applique comme en s52.
+- [ ] AC2 — La règle des 5 s, ou l'absence de suggestion, s'applique comme en s62.
 - [ ] AC3 — La photo n'est jamais rendue publique pour être transmise au modèle.
 
 ### Dependencies
