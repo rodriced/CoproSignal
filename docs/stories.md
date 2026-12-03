@@ -416,8 +416,8 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — Le gestionnaire signale un incident (titre, description, catégorie, lieu, une photo facultative) dans une partie commune ou un lot d'une résidence de son portefeuille. L'admin du cabinet le peut dans toutes les résidences du cabinet.
 - [ ] AC2 — Un lieu hors du portefeuille du gestionnaire, ou d'un autre cabinet, est refusé côté serveur, même par une requête forgée hors de l'interface.
-- [ ] AC3 — Le gestionnaire peut désigner le résident pour le compte duquel il signale, parmi les résidents validés de la résidence. Pour un incident privatif, seuls les résidents de ce lot peuvent être désignés.
-- [ ] AC4 — Le résident désigné a sur l'incident la même visibilité que s'il en était l'auteur, et l'incident apparaît dans ses « Mes incidents ».
+- [ ] AC3 — Le gestionnaire peut désigner le résident pour le compte duquel il signale, parmi les résidents validés de la résidence. Pour un incident privatif, la désignation est obligatoire, et seuls les résidents de ce lot peuvent être désignés.
+- [ ] AC4 — Le résident désigné est traité comme l'auteur de l'incident : même visibilité, l'incident apparaît dans ses « Mes incidents », il reçoit les notifications de l'auteur (s28) et peut confirmer ou rouvrir (s37).
 - [ ] AC5 — L'incident indique qu'il a été saisi par le gestionnaire, et pour le compte de qui.
 - [ ] AC6 — Un résident ne peut pas signaler pour le compte d'un autre.
 
@@ -429,7 +429,7 @@ s04, s14.
 - **Source :** la matrice du brief (« Signaler dans une partie commune » et « Signaler dans une partie privative » : gestionnaire Portefeuille, admin Oui). Ajoutée le 2026-12-03 après relecture du découpage, par décision humaine.
 - **Hypothèse du PRD :** pendant le pilote, le gestionnaire tient un registre des signalements reçus hors outil. Cette story permet de les saisir dans l'outil, ce qui sert le signal « 70 % des signalements passent par CoproSignal ». Pour la mesure, il faut distinguer un signalement saisi par le personnel d'un signalement fait par un résident (AC5).
 - La photo est facultative ici, contrairement à s02 : un appel téléphonique n'en fournit pas. C'est une décision de l'agent, à confirmer en research.
-- La désignation d'un résident est facultative pour une partie commune (un constat du gestionnaire lui-même).
+- La désignation d'un résident est facultative pour une partie commune (un constat du gestionnaire lui-même), et obligatoire pour un lot privatif (AC3) : sans elle, personne dans le lot ne verrait l'incident.
 
 ## Story s16-qualify-incident — Qualifier un incident
 Source: docs/prd.md
@@ -534,7 +534,7 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — L'admin référence un artisan avec son email, sa raison sociale, ses métiers (liste fixe) et sa zone d'intervention. Une invitation est envoyée.
 - [ ] AC2 — L'artisan crée son compte via l'invitation, puis accède à un espace artisan vide.
-- [ ] AC3 — L'admin peut désactiver un artisan, qui ne peut alors plus recevoir de mission.
+- [ ] AC3 — L'admin désactive un artisan : il apparaît « désactivé » dans la liste des artisans du cabinet, et l'admin peut le réactiver.
 - [ ] AC4 — Un artisan ne voit aucune donnée du cabinet tant qu'aucune mission ne lui est assignée.
 
 ### Dependencies

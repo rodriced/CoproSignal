@@ -43,6 +43,8 @@ Ce qu'on n'en reprend pas tel quel :
 Écarts au brief, décidés le 2026-12-03 :
 - **Cycle de vie :** un gestionnaire peut passer un incident « Qualifié » à « Résolu » sans artisan ni devis (résolution sans intervention), et un devis refusé ramène l'incident à « Assigné ». Ces deux transitions ne figurent pas dans le diagramme.
 - **Visibilité des doublons :** avant de signaler dans une partie commune, un résident voit un aperçu (titre, statut, date) des incidents ouverts de ce lieu, même s'ils concernent un autre immeuble. Un abonné « Moi aussi » a ensuite la même visibilité que l'auteur. Le tableau « Qui le voit » du brief gagne ces deux lignes.
+- **Signalement par le personnel :** un gestionnaire, dans son portefeuille, ou l'admin du cabinet peut signaler un incident et désigner le résident pour le compte duquel il le fait. Ce résident a sur l'incident les mêmes droits que l'auteur. Le tableau « Qui le voit » du brief gagne cette ligne.
+- **Réouverture :** l'auteur peut rouvrir un incident jusqu'à 15 jours après « Résolu », y compris après sa clôture automatique à 7 jours. La transition Clôturé → Assigné (ou Qualifié) ne figure pas dans le diagramme.
 
 ## Perimeter
 ### In scope (core loop)
