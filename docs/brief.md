@@ -87,7 +87,7 @@ Les droits dépendent du rôle, mais aussi du **périmètre** : la résidence, l
 
 ## Cycle de vie d'un incident
 
-![Cycle de vie d'un incident : 11 statuts, du signalement à la clôture](diagrams/cycle-de-vie-incident.png)
+![Cycle de vie d'un incident : 11 statuts, du signalement à la clôture](brief-diagrams/cycle-de-vie-incident.png)
 
 Le gestionnaire qualifie chaque signalement : il le fusionne s'il s'agit d'un doublon, le clôture s'il relève d'une partie privative hors de sa responsabilité, sinon il l'assigne à un artisan. Un devis au-dessus du seuil de la résidence passe par l'avis du conseil syndical. Chaque transition est enregistrée dans `status_event` et autorisée seulement pour certains rôles.
 
@@ -191,7 +191,7 @@ Le gestionnaire qualifie chaque signalement : il le fusionne s'il s'agit d'un do
 
 ## Architecture technique
 
-![Architecture : PWA, passerelle temps réel, API, Redis, worker, PostgreSQL et services externes](diagrams/architecture.png)
+![Architecture : PWA, passerelle temps réel, API, Redis, worker, PostgreSQL et services externes](brief-diagrams/architecture.png)
 
 La PWA envoie les photos directement au stockage avec une URL signée fournie par l'API, ce qui évite de faire transiter les fichiers par le serveur. L'API gère l'authentification, les droits et le géocodage des adresses. Le worker prend en charge tout ce qui est lent ou planifié : relances, SMS, emails, miniatures et scan antivirus.
 
