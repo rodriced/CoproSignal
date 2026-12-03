@@ -5,13 +5,13 @@
 
 Source de toutes les stories : `docs/prd.md` (découpage initial). Référence vivante : `docs/brief.md`. Ses critères d'acceptation s'appliquent sauf mention contraire.
 
-Les stories sont ordonnées par dépendance et regroupées par lot du PRD. Une seule exception à l'ordre des lots : s38, voir sa note. Les ids s54 et s55, ajoutés après la première relecture, sont placés à leur rang de dépendance (après s09 et s35) : un id ne se renumérote pas. De même, les ids s56 à s60 viennent du recalibrage des notes du 2026-12-03, qui a découpé les stories notées 5 : s56 suit s16, s58 suit s34, s59 suit s44, s60 suit s52.
+Les stories sont ordonnées par dépendance et regroupées par lot du PRD. Une seule exception à l'ordre des lots : s38, voir sa note. Les ids s54 et s55, ajoutés après la première relecture, sont placés à leur rang de dépendance (après s09 et s35) : un id ne se renumérote pas. De même, les ids s56, s59 et s60 viennent du recalibrage des notes du 2026-12-03, qui a découpé les stories notées 5 : s56 suit s16, s59 suit s44, s60 suit s52. L'id s57 n'a jamais été attribué (le découpage prévu a été fusionné dans s56) et s58, retirée du périmètre le 2026-12-03 après relecture, n'est pas réutilisé. s61, ajoutée après cette même relecture, suit s15.
 
 | Lot | Stories |
 |---|---|
 | 1 — Signaler et suivre | s01 → s06 |
-| 2 — Faire intervenir un artisan, administrer | s07 → s24, dont s54 et s56 |
-| 3 — Réagir vite | s25 → s38, dont s55 et s58 |
+| 2 — Faire intervenir un artisan, administrer | s07 → s24, dont s54, s56 et s61 |
+| 3 — Réagir vite | s25 → s38, dont s55 |
 | 4 — Gouverner et piloter | s39 → s48, dont s59 |
 | 5 — Intelligence et ouverture | s49 → s53, dont s60 |
 
@@ -249,6 +249,7 @@ s08.
 - **Risque (complexité 4).** Première intégration d'un service externe (API Adresse). Sa panne ne doit jamais laisser une adresse non validée en base.
 - Brief : US-05 et la section « Résidence, immeuble, lot ».
 - L'API Adresse (data.gouv.fr) est gratuite et sans clé. Il faut la simuler dans les tests.
+- **Super-admin :** la matrice du brief lui donne « Gérer résidences, immeubles, lots, gestionnaires », mais s46 lui interdit toute donnée métier d'un cabinet sans accès accordé. Décision de l'agent, à confirmer en research : hors de cette story et de s12, le super-admin ne gère que la création du cabinet et de son premier admin (s08).
 - Le masquage du niveau immeuble pour une résidence d'un seul immeuble est en s54.
 - **Fenêtre d'invariant :** une résidence créée ici n'a pas encore de gestionnaire. Ses incidents ne sont vus que de l'admin (s04 AC7) jusqu'à ce qu'un gestionnaire lui soit attribué en s12.
 
@@ -404,6 +405,32 @@ s14.
   - les résidents inscrits avec l'ancien code et encore en attente (s14) restent en attente : la régénération n'annule pas leur inscription ;
   - une invitation non utilisée doit expirer.
 
+## Story s61-staff-report-incident — Signaler un incident pour un résident
+Source: docs/prd.md
+
+**As a** gestionnaire **I want** enregistrer un incident reçu par téléphone ou par email **so that** tous les signalements passent par l'outil, même ceux qui n'y arrivent pas.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Le gestionnaire signale un incident (titre, description, catégorie, lieu, une photo facultative) dans une partie commune ou un lot d'une résidence de son portefeuille. L'admin du cabinet le peut dans toutes les résidences du cabinet.
+- [ ] AC2 — Un lieu hors du portefeuille du gestionnaire, ou d'un autre cabinet, est refusé côté serveur, même par une requête forgée hors de l'interface.
+- [ ] AC3 — Le gestionnaire peut désigner le résident pour le compte duquel il signale, parmi les résidents validés de la résidence. Pour un incident privatif, seuls les résidents de ce lot peuvent être désignés.
+- [ ] AC4 — Le résident désigné a sur l'incident la même visibilité que s'il en était l'auteur, et l'incident apparaît dans ses « Mes incidents ».
+- [ ] AC5 — L'incident indique qu'il a été saisi par le gestionnaire, et pour le compte de qui.
+- [ ] AC6 — Un résident ne peut pas signaler pour le compte d'un autre.
+
+### Dependencies
+s04, s14.
+
+### Agentic notes
+- **Risque (complexité 4).** C'est une nouvelle ligne de visibilité : le résident désigné obtient les droits de l'auteur. Elle doit passer par la règle unique de s03, pas par un cas particulier.
+- **Source :** la matrice du brief (« Signaler dans une partie commune » et « Signaler dans une partie privative » : gestionnaire Portefeuille, admin Oui). Ajoutée le 2026-12-03 après relecture du découpage, par décision humaine.
+- **Hypothèse du PRD :** pendant le pilote, le gestionnaire tient un registre des signalements reçus hors outil. Cette story permet de les saisir dans l'outil, ce qui sert le signal « 70 % des signalements passent par CoproSignal ». Pour la mesure, il faut distinguer un signalement saisi par le personnel d'un signalement fait par un résident (AC5).
+- La photo est facultative ici, contrairement à s02 : un appel téléphonique n'en fournit pas. C'est une décision de l'agent, à confirmer en research.
+- La désignation d'un résident est facultative pour une partie commune (un constat du gestionnaire lui-même).
+
 ## Story s16-qualify-incident — Qualifier un incident
 Source: docs/prd.md
 
@@ -447,7 +474,7 @@ Source: docs/prd.md
 s16.
 
 ### Agentic notes
-- **Complexité 5, gardée :** la reprise des données (AC5) ne se découpe pas davantage. Le découpage a isolé la migration dans cette seule story ; elle relève du parcours `full` et va dans un commit à part, qu'on peut annuler seul.
+- **Complexité 5, maintenue par décision humaine du 2026-12-03 :** la reprise des données (AC5) ne se découpe pas davantage. Le découpage a isolé la migration dans cette seule story ; elle relève du parcours `full` et va dans un commit à part, qu'on peut annuler seul. Séparer la migration du changement de cycle donnerait deux morceaux sans valeur propre.
 - **Hors périmètre reste ici**, et non dans une story à part : il remplace « Rejeté ». Sans lui, le gestionnaire ne pourrait plus rejeter un incident entre le ship de cette story et celui de la suivante.
 - **Table des transitions** (le diagramme du brief, `docs/brief-diagrams/cycle-de-vie-incident.png`, plus deux écarts décidés le 2026-12-03). Chaque story suivante n'active que les siennes :
 
@@ -469,6 +496,7 @@ s16.
   | Travaux faits | Résolu | s24 |
   | Résolu | Clôturé | s37 |
   | Résolu | Assigné | s37, réouverture (vers Qualifié si aucun artisan n'était assigné) |
+  | Clôturé | Assigné | s37 — **écart au diagramme**, réouverture jusqu'à J+15 après « Résolu » (vers Qualifié si aucun artisan n'était assigné) |
 
 - Sans AC4, aucune résolution n'est possible entre le ship de s56 et celui de s24 : c'est ce qui garde la boucle du lot 1 en état de marche.
 - **AC5, la reprise des données :** le mapping des statuts du lot 1 (Signalé, En cours, Rejeté, Résolu) vers le nouveau cycle est à proposer en research et à valider avec le plan. Un incident déjà qualifié en s16 a ce qu'il faut pour être « Qualifié » ; pour un incident « En cours » non qualifié, la règle reste à trancher.
@@ -724,7 +752,7 @@ Source: docs/prd.md
 - [ ] AC6 — Un abonné « Moi aussi » a la même visibilité que l'auteur sur l'incident : détail, photos et commentaires publics, même s'il habite un autre immeuble.
 
 ### Dependencies
-s03.
+s03, s56.
 
 ### Agentic notes
 - **Risque (complexité 4).** Nouvelle règle de visibilité : l'aperçu des doublons et l'abonné « Moi aussi » ajoutent deux lignes au tableau « Qui le voit ».
@@ -747,7 +775,7 @@ Source: docs/prd.md
 - [ ] AC4 — Les emails sont envoyés en asynchrone. Une panne du fournisseur ne bloque pas le changement de statut.
 
 ### Dependencies
-s27.
+s27, s20.
 
 ### Agentic notes
 - **Risque (complexité 4).** Premier envoi asynchrone d'événements. Chaque email doit être filtré selon les droits de son destinataire.
@@ -764,7 +792,7 @@ Source: docs/prd.md
 3
 
 ### Acceptance criteria
-- [ ] AC1 — Le gestionnaire fusionne un incident « Signalé » dans un autre incident de la même résidence. Le premier passe « Fusionné » et pointe vers le second.
+- [ ] AC1 — Le gestionnaire du portefeuille ou l'admin du cabinet fusionne un incident « Signalé » dans un autre incident de la même résidence. Le premier passe « Fusionné » et pointe vers le second.
 - [ ] AC2 — Les abonnés et les pièces jointes de l'incident fusionné sont rattachés à l'incident cible, et son auteur en devient abonné.
 - [ ] AC3 — L'auteur du doublon est notifié par email.
 - [ ] AC4 — Fusionner deux incidents de résidences différentes, ou un incident qui n'est plus « Signalé », est refusé.
@@ -839,7 +867,7 @@ Source: docs/prd.md
 s05.
 
 ### Agentic notes
-- **Décision du 2026-12-03 : interrogation régulière d'abord.** La page interroge le serveur toutes les 2 s environ, ce qui tient le critère du PRD (moins de 3 s, sans recharger). Le canal poussé par le serveur (SSE ou WebSocket) est en s58, à ne lancer que si la charge l'exige.
+- **Décision du 2026-12-03 : interrogation régulière d'abord.** La page interroge le serveur toutes les 2 s environ, ce qui tient le critère du PRD (moins de 3 s, sans recharger). Un canal poussé par le serveur (SSE ou WebSocket) n'est pas au périmètre : si la mesure montre un jour que l'interrogation régulière coûte trop ou ne tient plus les 3 s, ce sera une évolution via `/ztp-intent` (décision du 2026-12-03).
 - **AC2 :** la mise à jour réutilise la règle de visibilité de s03 ; elle ne doit pas la recopier.
 - **Coût :** une requête légère, qui ne renvoie rien si rien n'a changé (horodatage ou version de l'incident), limite la charge. Le choix revient à la research.
 - Le délai de 3 s est un critère de succès du PRD.
@@ -884,30 +912,6 @@ s32.
 - Même mécanisme que s32 : interrogation régulière.
 - **Pièges :** un utilisateur qui perd la visibilité d'un incident pendant que sa page est ouverte (réaffectation, fin d'accès de l'artisan) ne doit plus recevoir ses commentaires. Un nouvel abonné (s27) doit les recevoir sans recharger la page.
 
-## Story s58-realtime-push-channel — Canal poussé par le serveur
-Source: docs/prd.md
-
-**As a** utilisateur **I want** recevoir les mises à jour poussées par le serveur **so that** le suivi en direct tienne quand le nombre de pages ouvertes grandit.
-
-### Complexity
-5
-
-### Acceptance criteria
-- [ ] AC1 — Les mises à jour de s32, s33 et s34 arrivent par un canal poussé par le serveur, toujours en moins de 3 s, sans interrogation régulière.
-- [ ] AC2 — Un utilisateur ne reçoit aucun événement sur un incident qu'il ne voit pas, ni aucun commentaire interne s'il est résident.
-- [ ] AC3 — Un utilisateur qui perd la visibilité d'un incident pendant que sa page est ouverte ne reçoit plus ses événements ; un nouvel abonné (s27) les reçoit sans se reconnecter.
-- [ ] AC4 — Après une coupure réseau, la page se reconnecte et affiche l'état à jour.
-- [ ] AC5 — Si le canal n'est pas disponible, la page revient à l'interrogation régulière de s32.
-
-### Dependencies
-s32, s33, s34.
-
-### Agentic notes
-- **Story conditionnelle (décision du 2026-12-03) :** à ne lancer que si la mesure montre que l'interrogation régulière coûte trop, ou ne tient plus les 3 s. Elle n'ajoute aucune fonction visible : c'est la même valeur, servie autrement.
-- **Complexité 5, gardée :** c'est le temps réel au sens de l'échelle. Les tests de s32, s33 et s34 doivent rester verts sans modification.
-- **AC2 est le piège principal :** il faut filtrer les événements par destinataire avec les règles de s03, s21 et s27, pas diffuser à toute la résidence.
-- Les choix d'infrastructure (WebSocket ou SSE, diffusion entre instances) reviennent à `/ztp-architect`.
-
 ## Story s35-notification-preferences — Préférences de notification
 Source: docs/prd.md
 
@@ -917,10 +921,9 @@ Source: docs/prd.md
 2
 
 ### Acceptance criteria
-- [ ] AC1 — L'utilisateur active ou désactive chaque couple canal × type d'événement.
-- [ ] AC2 — Une notification désactivée n'est pas envoyée sur ce canal.
-- [ ] AC3 — Le SMS n'est proposé que pour les événements d'urgence.
-- [ ] AC4 — Sans préférence enregistrée, les notifications email sont activées par défaut.
+- [ ] AC1 — L'utilisateur active ou désactive chaque type d'événement sur le canal email, le seul qui existe à ce stade.
+- [ ] AC2 — Une notification désactivée n'est pas envoyée par email.
+- [ ] AC3 — Sans préférence enregistrée, les notifications email sont activées par défaut.
 
 ### Dependencies
 s28.
@@ -928,7 +931,8 @@ s28.
 ### Agentic notes
 - Brief : US-24.
 - Les types d'événements se déduisent des notifications existantes (s28, s29, s31). Leur liste est à fixer en research.
-- AC4 est une décision par défaut de l'agent.
+- AC3 est une décision par défaut de l'agent.
+- **Canaux suivants :** le modèle des préférences est par couple canal × type d'événement. s36 y ajoute le push, s55 le SMS ; chacun apporte ses propres réglages.
 - **Hors préférences :** le SMS d'astreinte de s31, adressé au gestionnaire, n'est pas désactivable. C'est une décision de l'agent, à confirmer en research.
 
 ## Story s55-sms-notifications — Notifications SMS pour les urgences
@@ -941,16 +945,18 @@ Source: docs/prd.md
 
 ### Acceptance criteria
 - [ ] AC1 — Le résident saisit et modifie son numéro de mobile dans son profil ; un numéro mal formé est refusé.
-- [ ] AC2 — Quand un incident urgent (s31) change de statut, son auteur et ses abonnés qui ont activé le SMS pour cet événement (s35) reçoivent un SMS.
-- [ ] AC3 — Un destinataire sans numéro de mobile ne reçoit pas de SMS, et l'envoi aux autres se poursuit sans erreur.
-- [ ] AC4 — Le SMS ne contient que le titre de l'incident, son lieu et son nouveau statut, jamais de commentaire interne ni de donnée privative d'un autre résident.
-- [ ] AC5 — L'envoi est asynchrone. Un échec ne bloque jamais le changement de statut.
+- [ ] AC2 — Les préférences (s35) proposent le canal SMS pour les seuls événements d'urgence ; il est désactivé par défaut.
+- [ ] AC3 — Quand un incident urgent (s31) change de statut, son auteur et ses abonnés qui ont activé le SMS pour cet événement reçoivent un SMS.
+- [ ] AC4 — Un destinataire sans numéro de mobile ne reçoit pas de SMS, et l'envoi aux autres se poursuit sans erreur.
+- [ ] AC5 — Le SMS ne contient que le titre de l'incident, son lieu et son nouveau statut, jamais de commentaire interne ni de donnée privative d'un autre résident.
+- [ ] AC6 — L'envoi est asynchrone. Un échec ne bloque jamais le changement de statut.
 
 ### Dependencies
 s31, s35.
 
 ### Agentic notes
 - PRD : « Notifications email, push et SMS, avec préférences par canal ». Brief : US-24 (« SMS pour les urgences »). Ajoutée le 2026-12-03 après relecture du découpage.
+- AC2 (SMS désactivé par défaut) est une décision de l'agent : un SMS coûte, et il faut un numéro saisi. À confirmer en research.
 - Réutilise le fournisseur SMS de s31, en mode test (budget). Les tests simulent le fournisseur.
 - Le numéro de mobile est une donnée personnelle : il entre dans la suppression de compte (s48).
 
@@ -964,9 +970,10 @@ Source: docs/prd.md
 
 ### Acceptance criteria
 - [ ] AC1 — L'utilisateur autorise les notifications push depuis la PWA, et son appareil est enregistré.
-- [ ] AC2 — Un événement dont le canal push est activé envoie une notification push à ses appareils enregistrés.
-- [ ] AC3 — Quand le service push signale un appareil invalide ou expiré, cet appareil est supprimé, et l'envoi aux autres appareils de l'utilisateur se poursuit.
-- [ ] AC4 — Une notification push ne contient que ce que le destinataire a le droit de voir.
+- [ ] AC2 — Les préférences (s35) proposent le canal push pour chaque type d'événement.
+- [ ] AC3 — Un événement dont le canal push est activé envoie une notification push à ses appareils enregistrés.
+- [ ] AC4 — Quand le service push signale un appareil invalide ou expiré, cet appareil est supprimé, et l'envoi aux autres appareils de l'utilisateur se poursuit.
+- [ ] AC5 — Une notification push ne contient que ce que le destinataire a le droit de voir.
 
 ### Dependencies
 s35.
@@ -988,16 +995,18 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — L'auteur d'un incident « Résolu » confirme la résolution, et l'incident passe « Clôturé ».
 - [ ] AC2 — Sans réponse 7 jours après « Résolu », l'incident passe « Clôturé » automatiquement.
-- [ ] AC3 — L'auteur rouvre un incident dans les 15 jours qui suivent « Résolu », avec un commentaire obligatoire. L'incident repasse « Assigné », ou « Qualifié » s'il avait été résolu sans artisan (s56 AC4).
-- [ ] AC4 — Au-delà de 15 jours, la réouverture est refusée.
-- [ ] AC5 — Seul l'auteur ou un gestionnaire du portefeuille peut confirmer ou rouvrir.
+- [ ] AC3 — L'auteur rouvre un incident dans les 15 jours qui suivent son passage « Résolu », avec un commentaire obligatoire, qu'il soit encore « Résolu » ou déjà « Clôturé » automatiquement (AC2). L'incident repasse « Assigné », ou « Qualifié » s'il avait été résolu sans artisan (s56 AC4).
+- [ ] AC4 — Au-delà de 15 jours après « Résolu », la réouverture est refusée.
+- [ ] AC5 — Un incident clôturé sans être passé « Résolu » (Hors périmètre) ne peut pas être rouvert.
+- [ ] AC6 — Seul l'auteur, un gestionnaire du portefeuille ou l'admin du cabinet peut confirmer ou rouvrir.
 
 ### Dependencies
 s24, s28.
 
 ### Agentic notes
 - **Brief :** US-25 et le diagramme (rouvert → Assigné ; confirmé ou 7 jours → Clôturé).
-- **Contradiction du brief, à trancher en research :** la clôture automatique intervient à 7 jours, mais la réouverture est possible jusqu'à 15 jours. Faut-il autoriser la réouverture d'un incident « Clôturé » automatiquement entre J+7 et J+15 ? Le diagramme ne la prévoit que depuis « Résolu ».
+- **Décision humaine du 2026-12-03 (écart au diagramme du brief) :** la clôture automatique reste à J+7, et la réouverture reste possible jusqu'à J+15 après « Résolu », y compris depuis « Clôturé ». Cela ajoute les transitions Clôturé → Assigné et Clôturé → Qualifié (table de s56).
+- AC6 suit la matrice du brief (« Confirmer la résolution ou rouvrir » : admin Oui).
 - Les échéances se testent avec une horloge simulée.
 
 ## Story s38-contractor-access-expiry — Fin d'accès de l'artisan après clôture
@@ -1011,6 +1020,7 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — Jusqu'à 30 jours après le passage « Clôturé », l'artisan assigné voit encore l'incident.
 - [ ] AC2 — Au-delà de 30 jours, l'artisan n'accède plus ni à l'incident, ni à ses commentaires, ni à ses fichiers, même par accès direct ou par un lien déjà obtenu.
+- [ ] AC3 — Un incident rouvert (s37) puis clôturé à nouveau laisse l'accès de l'artisan jusqu'à 30 jours après cette nouvelle clôture.
 
 ### Dependencies
 s37.
@@ -1018,7 +1028,7 @@ s37.
 ### Agentic notes
 - **Écart d'ordre assumé :** le PRD range cette règle au lot 2, mais le statut « Clôturé » ne devient atteignable depuis « Résolu » qu'avec s37 (lot 3). Elle est donc placée ici.
 - **Liens temporaires :** leur durée de vie doit rester courte pour que AC2 tienne.
-- La réouverture d'un incident « Clôturé » dépend de ce que s37 tranchera (contradiction 7 j / 15 j). Si elle est permise, l'accès de l'artisan à un incident rouvert devra être ajouté ici.
+- **Réouverture (s37) :** un incident « Clôturé » peut être rouvert jusqu'à J+15 après « Résolu », donc pendant que l'artisan y a encore accès. Rouvert vers « Assigné », il rend l'incident actif pour l'artisan ; le délai de 30 jours repart de la clôture suivante (AC3).
 
 ---
 
@@ -1040,7 +1050,7 @@ Source: docs/prd.md
 - [ ] AC5 — Chaque désignation ou retrait est journalisé.
 
 ### Dependencies
-s14.
+s14, s22.
 
 ### Agentic notes
 - **Risque (complexité 4).** Nouveau rôle, le conseil syndical, avec une visibilité propre : toutes les parties communes, aucun lot privatif des autres.
@@ -1368,7 +1378,7 @@ Source: docs/prd.md
 s02.
 
 ### Agentic notes
-- **Complexité 5, gardée :** c'est le premier branchement d'un service externe non déterministe, et il ne se découpe pas. Le PRD garde l'IA malgré sa note. Le découpage a sorti l'urgence (s60) et la photo (s53), pour que cette story ne porte que le branchement et une seule suggestion.
+- **Complexité 5, maintenue par décision humaine du 2026-12-03 :** c'est le premier branchement d'un service externe non déterministe, et il ne se découpe pas. Le PRD garde l'IA malgré sa note. Le découpage a sorti l'urgence (s60) et la photo (s53), pour que cette story ne porte que le branchement et une seule suggestion. Séparer le branchement de la suggestion donnerait un morceau sans valeur visible.
 - **Tests :** ils simulent le LLM et ne vérifient jamais la qualité d'une réponse réelle.
 - **Budget :** gratuit, en auto-hébergé ou en mode test. Le choix revient à `/ztp-architect`.
 - **Données personnelles :** la description peut en contenir. Il faut le signaler pour le choix de l'hébergement du modèle (UE en production).
