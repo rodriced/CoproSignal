@@ -40,6 +40,10 @@ Ce qu'on n'en reprend pas tel quel :
 - ses parties « comment » (architecture technique, stack suggérée, modèle de données, choix des briques) restent des suggestions, que `/ztp-architect` tranchera ;
 - l'API REST et les webhooks de l'US-30 sont remplacés par un serveur MCP (voir Perimeter).
 
+Écarts au brief, décidés le 2026-12-03 :
+- **Cycle de vie :** un gestionnaire peut passer un incident « Qualifié » à « Résolu » sans artisan ni devis (résolution sans intervention), et un devis refusé ramène l'incident à « Assigné ». Ces deux transitions ne figurent pas dans le diagramme.
+- **Visibilité des doublons :** avant de signaler dans une partie commune, un résident voit un aperçu (titre, statut, date) des incidents ouverts de ce lieu, même s'ils concernent un autre immeuble. Un abonné « Moi aussi » a ensuite la même visibilité que l'auteur. Le tableau « Qui le voit » du brief gagne ces deux lignes.
+
 ## Perimeter
 ### In scope (core loop)
 Le produit complet est livré par lots. Chaque lot ajoute une boucle de valeur complète à la précédente. Le lot 1, « Signaler et suivre », est la boucle centrale : un résident signale, le gestionnaire traite, le résident suit.
