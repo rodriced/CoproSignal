@@ -23,7 +23,7 @@ Segment : les syndics de copropriété. Ce sont des cabinets professionnels, cha
 ### Hypothesis to verify
 Les résidents utiliseront l'outil plutôt que l'email ou le téléphone pour signaler, et le gestionnaire s'en servira comme canal principal plutôt que comme une saisie de plus.
 
-Signal mesurable : sur une résidence pilote, au moins 70 % des signalements passent par CoproSignal après 2 mois, et le gestionnaire met à jour le statut d'au moins 90 % des incidents dans l'outil.
+Signal mesurable : sur une résidence pilote, au moins 70 % des signalements passent par CoproSignal après 2 mois, et le gestionnaire met à jour le statut d'au moins 90 % des incidents dans l'outil. Dénominateur : pendant le pilote, le gestionnaire tient un registre des signalements reçus hors outil (email, téléphone), qui s'ajoutent à ceux reçus dans l'outil.
 
 État : **non vérifiée avant de construire.** Les scénarios de démonstration prouvent le fonctionnement, pas l'usage.
 
@@ -33,6 +33,8 @@ Signal mesurable : sur une résidence pilote, au moins 70 % des signalements pas
 
 ## Reference
 `docs/brief.md`, le dossier projet de Copro'Signal. Il sert de spécification vivante du comportement attendu : rôles, organisation résidence / immeuble / lot, règles de visibilité, cycle de vie d'un incident, matrice rôles × permissions, user stories.
+
+Les critères d'acceptation des user stories du brief s'appliquent aux features du périmètre, sauf mention contraire dans ce PRD.
 
 Ce qu'on n'en reprend pas tel quel :
 - ses parties « comment » (architecture technique, stack suggérée, modèle de données, choix des briques) restent des suggestions, que `/ztp-architect` tranchera ;
@@ -53,19 +55,22 @@ Le produit complet est livré par lots. Chaque lot ajoute une boucle de valeur c
 | **Lot 1 → 2** — Commentaires publics, puis commentaires internes (gestionnaire et artisan) | 2 | Visibilité selon le rôle |
 | **Lot 2** — Administration : résidences, immeubles, lots, parties communes ; import CSV des lots ; adresse validée par l'API Adresse | 3 | Formulaires, import, un service externe |
 | **Lot 2** — Gestionnaires invités et portefeuille ; validation du lot du résident par le gestionnaire | 3 | Rôles et périmètres |
+| **Lot 2** — Invitation d'un résident par le gestionnaire ; code d'immeuble régénérable | 2 | Invitation par email, renouvellement du code |
+| **Lot 2** — Paramètres du cabinet, dont le seuil de validation des devis de chaque résidence | 2 | Formulaire de configuration |
+| **Lot 2** — File du gestionnaire complète : tri par urgence et ancienneté, filtres par immeuble et par catégorie | 2 | Tri et filtres supplémentaires |
 | **Lot 2** — Double authentification obligatoire pour gestionnaires et admins | 3 | Second facteur à l'inscription et à la connexion |
 | **Lot 2** — Création d'un cabinet par le super-admin | 2 | CRUD réservé à la plateforme |
 | **Lot 2** — Référencement des artisans (métiers, zone d'intervention) | 2 | Formulaire et invitation |
-| **Lot 2** — Cycle de vie complet (11 statuts) : assignation, acceptation ou refus motivé, relance à 48 h | 4 | Machine à états complète, travail asynchrone |
+| **Lot 2** — Cycle de vie complet (11 statuts) : assignation, acceptation ou refus motivé, relance à 48 h ; l'artisan perd l'accès à l'incident 30 jours après sa clôture | 4 | Machine à états complète, travail asynchrone, accès limité dans le temps |
 | **Lot 2** — Devis PDF, validation par le gestionnaire, seuil de la résidence | 3 | Règles métier sur les montants |
 | **Lot 2** — Clôture de l'intervention avec photos avant/après et rapport | 2 | Fichiers |
 | **Lot 3** — Connexion par lien magique | 2 | Jeton à usage unique et à durée limitée |
-| **Lot 3** — Plusieurs photos, doublons proposés avant l'envoi, « Moi aussi », fusion de doublons | 3 | Regroupement des abonnés et des pièces jointes |
-| **Lot 3** — Urgence avec SMS au gestionnaire d'astreinte | 4 | Intégration externe |
-| **Lot 3** — Temps réel : file du gestionnaire, statut de l'incident, commentaires | 5 | Imposé par la formation ; fait partie de la valeur « suivi en direct » |
+| **Lot 3** — Plusieurs photos, doublons du même lieu proposés avant l'envoi, « Moi aussi », fusion de doublons | 3 | Regroupement des abonnés et des pièces jointes |
+| **Lot 3** — Urgence : désignation du gestionnaire d'astreinte, SMS envoyé à ce gestionnaire, numéro d'urgence affiché au résident | 4 | Intégration externe |
+| **Lot 3** — Temps réel : file du gestionnaire, statut de l'incident, commentaires | 5 | Gardé malgré sa note : c'est la valeur « suivi en direct » promise aux résidents et au gestionnaire |
 | **Lot 3** — Notifications email, push et SMS, avec préférences par canal et par événement | 4 | Plusieurs canaux, asynchrone |
 | **Lot 3** — Confirmation ou réouverture par le résident, confirmation automatique à 7 jours | 3 | Tâches planifiées |
-| **Lot 4** — Avis du conseil syndical sur les devis au-dessus du seuil | 3 | Vote majoritaire avec un délai |
+| **Lot 4** — Conseil syndical : désignation de ses membres, accès aux devis de la résidence, avis sur les devis au-dessus du seuil | 3 | Nouveau rôle, vote majoritaire avec un délai |
 | **Lot 4** — Relances sur les délais cibles par priorité | 3 | Tâche planifiée |
 | **Lot 4** — Créneau d'intervention, résidents notifiés, fichier .ics | 3 | Notification et pièce jointe calendrier |
 | **Lot 4** — Historique par résidence pour l'AG, exports PDF et CSV | 3 | Génération de documents |
@@ -75,7 +80,7 @@ Le produit complet est livré par lots. Chaque lot ajoute une boucle de valeur c
 | **Lot 4** — RGPD : durée de conservation des photos et données, suppression sur demande | 3 | Purge planifiée, effacement cohérent |
 | **Lot 5** — Tableau de bord du cabinet (délai moyen, incidents ouverts, coût par résidence) | 3 | Agrégats recalculés chaque nuit |
 | **Lot 5** — Serveur MCP : utiliser l'application depuis un harnais d'agent, d'abord avec des outils de lecture pour tous les rôles, puis avec les outils d'écriture du gestionnaire, toujours avec les mêmes droits que l'utilisateur | 4 | Authentification par utilisateur, mêmes règles d'autorisation, contenu non fiable en entrée d'agent |
-| **Lot 5** — Suggestion de catégorie et d'urgence par IA à partir de la photo et de la description | 5 | Service externe non déterministe ; toujours modifiable, jamais bloquant |
+| **Lot 5** — Suggestion de catégorie et d'urgence par IA à partir de la photo et de la description | 5 | Service externe non déterministe. Gardé malgré sa note : il réduit la friction du signalement (promesse « signaler en 30 secondes »). Placé au dernier lot, il ne retarde pas la boucle centrale ; toujours modifiable, son échec n'empêche jamais un signalement |
 
 Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / several states · 4 integrations, payments, roles · 5 real-time, migrations, external systems. A 5 is an out-of-scope candidate — keep it only if it IS the core value.
 
@@ -84,7 +89,9 @@ Hors produit à ce jour ; il faudrait une nouvelle décision, via `/ztp-intent` 
 - application mobile native (la PWA ne doit pas l'empêcher, voir Constraints) ;
 - syndicats secondaires par bâtiment, avec leur propre conseil ;
 - fonctionnement hors-ligne ;
-- API REST publique et webhooks pour synchroniser le logiciel de gestion du cabinet (US-30 du brief, remplacée par le serveur MCP).
+- API REST publique et webhooks pour synchroniser le logiciel de gestion du cabinet (US-30 du brief, remplacée par le serveur MCP) ;
+- supervision de l'usage de la plateforme par le super-admin (statistiques inter-cabinets) ;
+- détection des doublons par IA ou par similarité sémantique (les doublons sont proposés selon le lieu).
 
 ### Differentiation
 Par rapport à la situation actuelle (email, téléphone, relances à la main) :
@@ -95,11 +102,10 @@ Par rapport à la situation actuelle (email, téléphone, relances à la main) :
 - **Utilisable depuis un agent.** Le serveur MCP permet de piloter le syndic depuis un harnais. À notre connaissance, sans étude de marché, les logiciels de syndic classiques ne le proposent pas.
 
 ## Constraints
-- **Contexte :** projet de formation de développeur agentique, susceptible de devenir commercial. La qualité doit tenir pour un vrai client.
+- **Contexte :** produit commercial destiné aux syndics. La qualité doit tenir pour de vrais clients.
 - **Délai :** aucun.
 - **Budget :** nul. On utilise des solutions gratuites, de préférence open source ou auto-hébergées ; à défaut, des modes test des services payants (SMS, email, LLM…).
 - **Plateforme :** PWA, sur mobile pour les résidents et les artisans, sur desktop pour les gestionnaires. Aucun choix ne doit bloquer un futur client natif : toute la logique métier doit être accessible hors du front web.
-- **Formation :** elle impose l'AuthN, plusieurs rôles, au moins une intégration externe (le SMS d'urgence), et les briques multi-tenant, fichiers, temps réel et asynchrone.
 - **Sécurité :**
   - isolation entre cabinets dès le lot 1, même avec un seul cabinet ;
   - aucun fichier servi par une URL publique ;
@@ -107,7 +113,7 @@ Par rapport à la situation actuelle (email, téléphone, relances à la main) :
   - journalisation des actions sensibles (validation de devis, accès support, changement de rôle).
 - **MCP :** l'agent agit au nom d'un utilisateur authentifié, avec exactement ses droits. Le contenu écrit par les résidents (descriptions, commentaires) est non fiable : les actions sensibles restent explicites et tracées.
 - **Réglementation :** RGPD. Les photos peuvent montrer des personnes ou l'intérieur d'un logement ; il faut une durée de conservation et la suppression sur demande.
-- **Hébergement :** dans l'UE pour une version commerciale ; aucune contrainte pendant le développement et pour les démos.
+- **Hébergement :** dans l'UE en production ; aucune contrainte pour le développement et les environnements de démonstration.
 - **Dépendances externes :**
   - un fournisseur SMS avec mode test ;
   - un fournisseur d'email ;
@@ -130,4 +136,4 @@ Par rapport à la situation actuelle (email, téléphone, relances à la main) :
 - **Lot 3 :** un signalement d'urgence déclenche le SMS (en mode test) en moins de 30 s ; un changement de statut apparaît chez le résident, sans recharger la page, en moins de 3 s.
 - **Lot 5 :** une suggestion par l'IA arrive en moins de 5 s ; sinon elle est ignorée et le signalement n'est jamais bloqué.
 
-**Hypothèse :** sur une résidence pilote, au moins 70 % des signalements passent par CoproSignal après 2 mois, et le gestionnaire met à jour au moins 90 % des statuts dans l'outil. Ce critère n'est mesurable qu'avec une résidence pilote ; d'ici là, il reste explicitement non vérifié.
+**Hypothèse :** sur une résidence pilote, au moins 70 % des signalements passent par CoproSignal après 2 mois, et le gestionnaire met à jour au moins 90 % des statuts dans l'outil, avec un registre des signalements hors outil tenu par le gestionnaire comme dénominateur. Ce critère n'est mesurable qu'avec une résidence pilote ; d'ici là, il reste explicitement non vérifié.
