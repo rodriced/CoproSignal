@@ -5,7 +5,7 @@
 
 Source de toutes les stories : `docs/prd.md` (découpage initial). Référence vivante : `docs/brief.md`. Ses critères d'acceptation s'appliquent sauf mention contraire.
 
-Les stories sont ordonnées par dépendance. Leur regroupement en lots de livraison relève de `docs/lots.md`, pas de ce fichier. Les ids s54 et s55, ajoutés après la première relecture, sont placés à leur rang de dépendance (après s09 et s35) : un id ne se renumérote pas. De même, les ids s56, s59 et s60 viennent du recalibrage des notes du 2026-12-03, qui a découpé les stories notées 5 : s56 suit s16, s59 suit s44, s60 suit s62. s62, ajoutée par le découpage de s52 le 2026-12-03, suit s52. L'id s57 n'a jamais été attribué (le découpage prévu a été fusionné dans s56) et s58, retirée du périmètre le 2026-12-03 après relecture, n'est pas réutilisé. s61, ajoutée après cette même relecture, suit s15. s63 et s64 viennent de l'audit du lot initial du 2026-12-04 : s63 (email de changement de statut, séparé de s28) suit s61, s64 (mot de passe oublié) suit s08.
+Les stories sont ordonnées par dépendance. Leur regroupement en lots de livraison relève de `docs/lots.md`, pas de ce fichier. Les ids s54 et s55, ajoutés après la première relecture, sont placés à leur rang de dépendance (s54 après s09, s55 après s48 depuis la revue du 2026-12-04) : un id ne se renumérote pas. De même, les ids s56, s59 et s60 viennent du recalibrage des notes du 2026-12-03, qui a découpé les stories notées 5 : s56 suit s16, s59 suit s44, s60 suit s62. s62, ajoutée par le découpage de s52 le 2026-12-03, suit s52. L'id s57 n'a jamais été attribué (le découpage prévu a été fusionné dans s56) et s58, retirée du périmètre le 2026-12-03 après relecture, n'est pas réutilisé. s61, ajoutée après cette même relecture, suit s15. s63 et s64 viennent de l'audit du lot initial du 2026-12-04 : s63 (email de changement de statut, séparé de s28) suit s61, s64 (mot de passe oublié) suit s08.
 
 ## Story s01-resident-signup — Inscription avec le code de l'immeuble
 Source: docs/prd.md
@@ -206,6 +206,7 @@ Source: docs/prd.md
 - [ ] AC4 — Seul le super-admin peut créer un cabinet.
 - [ ] AC5 — Un SIRET mal formé est refusé.
 - [ ] AC6 — Un syndic bénévole peut être créé comme un cabinet sans SIRET.
+- [ ] AC7 — Le super-admin ne voit aucune donnée métier d'un cabinet (résidences, résidents, incidents, fichiers), même par accès direct.
 
 ### Dependencies
 s07.
@@ -534,6 +535,7 @@ s16.
   | Devis déposé | Assigné | s23 — **écart au diagramme**, devis refusé |
   | Devis déposé | Avis du conseil | s40 |
   | Avis du conseil | Devis validé | s40 |
+  | Avis du conseil | Assigné | s40 — **écart au diagramme**, devis refusé (même écart que Devis déposé → Assigné) |
   | Devis validé | Travaux faits | s24 |
   | Travaux faits | Résolu | s24 |
   | Résolu | Clôturé | s37 |
@@ -742,7 +744,7 @@ Source: docs/prd.md
 - [ ] AC2 — Un lien de plus de 15 minutes est refusé.
 - [ ] AC3 — Un lien déjà utilisé est refusé.
 - [ ] AC4 — La demande pour un email inconnu affiche le même message que pour un email connu.
-- [ ] AC5 — Le lien magique ne contourne pas le second facteur d'un gestionnaire ou d'un admin.
+- [ ] AC5 — Le lien magique ne contourne pas le second facteur d'un gestionnaire, d'un admin ou du super-admin.
 
 ### Dependencies
 s07.
@@ -923,7 +925,7 @@ Source: docs/prd.md
 - [ ] AC3 — Un incident hors de mon portefeuille n'apparaît jamais dans ma file, même après une mise à jour automatique.
 
 ### Dependencies
-s32.
+s32, s17, s20.
 
 ### Agentic notes
 - Brief : US-12 et US-18 (refus notifié en temps réel).
@@ -942,7 +944,7 @@ Source: docs/prd.md
 - [ ] AC2 — Un commentaire interne n'est jamais renvoyé à un résident par la mise à jour automatique.
 
 ### Dependencies
-s32.
+s32, s21, s27.
 
 ### Agentic notes
 - AC2 reprend la règle de s21 sur la mise à jour automatique.
@@ -971,32 +973,6 @@ s28.
 - AC3 est une décision par défaut de l'agent.
 - **Canaux suivants :** le modèle des préférences est par couple canal × type d'événement. s36 y ajoute le push, s55 le SMS ; chacun apporte ses propres réglages.
 - **Hors préférences :** le SMS d'astreinte de s31, adressé au gestionnaire, n'est pas désactivable. C'est une décision de l'agent, à confirmer en research.
-
-## Story s55-sms-notifications — Notifications SMS pour les urgences
-Source: docs/prd.md
-
-**As a** résident **I want** recevoir un SMS quand un incident urgent qui me concerne change de statut **so that** je sois prévenu même sans ouvrir l'application.
-
-### Complexity
-3
-
-### Acceptance criteria
-- [ ] AC1 — Le résident saisit et modifie son numéro de mobile dans son profil ; un numéro mal formé est refusé.
-- [ ] AC2 — Les préférences (s35) proposent le canal SMS pour les seuls événements d'urgence ; il est désactivé par défaut.
-- [ ] AC3 — Quand un incident urgent (s31) change de statut, son auteur et ses abonnés qui ont activé le SMS pour cet événement reçoivent un SMS.
-- [ ] AC4 — Un destinataire sans numéro de mobile ne reçoit pas de SMS, et l'envoi aux autres se poursuit sans erreur.
-- [ ] AC5 — Le SMS ne contient que le titre de l'incident, son lieu et son nouveau statut, jamais de commentaire interne ni de donnée privative d'un autre résident.
-- [ ] AC6 — L'envoi est asynchrone. Un échec ne bloque jamais le changement de statut.
-- [ ] AC7 — La suppression du compte (s48) efface aussi le numéro de mobile.
-
-### Dependencies
-s31, s35.
-
-### Agentic notes
-- PRD : « Notifications email, push et SMS, avec préférences par canal ». Brief : US-24 (« SMS pour les urgences »). Ajoutée le 2026-12-03 après relecture du découpage.
-- AC2 (SMS désactivé par défaut) est une décision de l'agent : un SMS coûte, et il faut un numéro saisi. À confirmer en research.
-- Réutilise le fournisseur SMS de s31, en mode test (budget). Les tests simulent le fournisseur.
-- Le numéro de mobile est une donnée personnelle : AC7 le fait entrer dans la suppression de compte (s48), qui peut avoir été livrée avant.
 
 ## Story s36-push-notifications — Notifications push
 Source: docs/prd.md
@@ -1103,18 +1079,21 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — Un devis au-dessus du seuil de la résidence fait passer l'incident « Avis du conseil » au lieu de permettre sa validation directe.
 - [ ] AC2 — Chaque membre du conseil donne un avis favorable ou défavorable, avec un commentaire, une seule fois par devis.
-- [ ] AC3 — Le gestionnaire ne peut valider le devis que si la majorité des avis rendus sous 5 jours est favorable.
-- [ ] AC4 — Un non-membre du conseil ne peut pas donner d'avis.
-- [ ] AC5 — Les avis sont visibles par le gestionnaire et par les membres du conseil.
+- [ ] AC3 — Le délai de 5 jours court depuis le passage « Avis du conseil ». La décision du gestionnaire n'est possible qu'une fois tous les membres exprimés, ou à la fin du délai.
+- [ ] AC4 — Majorité favorable des avis rendus : le gestionnaire peut valider le devis, et l'incident passe « Devis validé ».
+- [ ] AC5 — Majorité défavorable : le gestionnaire ne peut pas valider. Il refuse le devis avec un motif, l'incident revient « Assigné » et l'artisan peut déposer un nouveau devis.
+- [ ] AC6 — Égalité, ou aucun avis à la fin du délai : le gestionnaire valide ou refuse le devis, et sa décision est journalisée avec la mention « sans majorité du conseil ».
+- [ ] AC7 — Un non-membre du conseil ne peut pas donner d'avis.
+- [ ] AC8 — Les avis sont visibles par le gestionnaire et par les membres du conseil.
 
 ### Dependencies
 s39, s23.
 
 ### Agentic notes
 - **Brief :** US-26. Cette story ajoute à s23 l'étape « Avis du conseil » du diagramme.
-- **À trancher en research :**
-  - en cas d'égalité, ou si aucun avis n'est rendu en 5 jours, que se passe-t-il ?
-  - le délai de 5 jours court-il depuis le dépôt ou depuis le passage « Avis du conseil » ?
+- **Décision humaine du 2026-12-04** (revue du découpage) : en cas d'égalité ou sans avis à la fin du délai, le gestionnaire tranche (AC6). Un avis majoritairement défavorable n'autorise que le refus (AC5), ce qui applique au cas « Avis du conseil » l'écart du PRD « un devis refusé ramène l'incident à Assigné ».
+- Le point de départ du délai (AC3) est une décision de l'agent, à confirmer à la validation du plan.
+- Aucune tâche planifiée : la fin du délai se constate quand le gestionnaire agit. Les tests utilisent une horloge simulée.
 
 ## Story s41-target-delay-reminders — Relances sur les délais cibles
 Source: docs/prd.md
@@ -1261,7 +1240,7 @@ Source: docs/prd.md
 - [ ] AC1 — L'admin accorde au super-admin un accès en lecture seule à son cabinet, pour une durée choisie.
 - [ ] AC2 — Pendant cette durée, le super-admin consulte les données du cabinet mais ne peut rien modifier.
 - [ ] AC3 — À l'expiration ou à la révocation par l'admin, l'accès est refusé.
-- [ ] AC4 — Sans accès accordé, le super-admin ne voit aucune donnée métier du cabinet.
+- [ ] AC4 — Un accès accordé par un cabinet ne donne aucune donnée d'un autre cabinet.
 - [ ] AC5 — L'octroi, la révocation et chaque consultation sont journalisés.
 
 ### Dependencies
@@ -1271,6 +1250,7 @@ s08.
 - **Risque (complexité 4).** Un accès d'un compte plateforme aux données d'un tenant, limité dans le temps et en lecture seule. C'est une brèche voulue dans l'isolation : elle doit se refermer seule.
 - Brief : la matrice (« Support ») et la contrainte du PRD sur la journalisation des accès support.
 - La durée maximale n'est pas fixée ; à proposer en research.
+- L'interdiction par défaut est posée par s08 AC7 (revue du découpage du 2026-12-04) ; cette story l'ouvre temporairement sans la recopier.
 
 ## Story s47-data-retention — Durée de conservation des données
 Source: docs/prd.md
@@ -1308,9 +1288,10 @@ Source: docs/prd.md
 - [ ] AC3 — Ses incidents privatifs et leurs fichiers sont supprimés.
 - [ ] AC4 — Ses incidents et commentaires dans les parties communes restent visibles, anonymisés.
 - [ ] AC5 — Les photos qu'il a déposées sur des incidents de parties communes sont supprimées.
+- [ ] AC6 — Ses abonnements « Moi aussi » (s27), y compris ceux hérités d'une fusion (s29), ses désignations comme résident pour le compte duquel un incident a été saisi (s61) et son appartenance au conseil syndical (s39) sont retirés.
 
 ### Dependencies
-s06.
+s06, s27, s39, s61.
 
 ### Agentic notes
 - **Contrainte RGPD du PRD.**
@@ -1318,7 +1299,33 @@ s06.
   - AC3 à AC5 (supprimer le privatif, anonymiser le commun) ;
   - la demande est faite par le résident lui-même, alors que le PRD dit seulement « suppression sur demande ».
 - **Piège :** les journaux d'audit, qui ont leur propre obligation de conservation. À trancher en research.
-- **Dépendance revue le 2026-12-04** (audit du lot initial) : la dépendance à s29 n'avait pas de raison. Il faut des commentaires (s06) pour AC4. Les données ajoutées par des stories livrées après celle-ci (numéro de mobile de s55, abonnements de s27, fusions de s29) entrent dans l'effacement par ces stories-là.
+- **Dépendances revues le 2026-12-04** (audit du lot initial, puis revue du découpage) : la dépendance à s29 n'avait pas de raison. s06 (commentaires, AC4), s27, s39 et s61 (liens retirés par AC6) sont nécessaires. Le numéro de mobile de s55, livrée après, est effacé par s55 AC7.
+
+## Story s55-sms-notifications — Notifications SMS pour les urgences
+Source: docs/prd.md
+
+**As a** résident **I want** recevoir un SMS quand un incident urgent qui me concerne change de statut **so that** je sois prévenu même sans ouvrir l'application.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — Le résident saisit et modifie son numéro de mobile dans son profil ; un numéro mal formé est refusé.
+- [ ] AC2 — Les préférences (s35) proposent le canal SMS pour les seuls événements d'urgence ; il est désactivé par défaut.
+- [ ] AC3 — Quand un incident urgent (s31) change de statut, son auteur et ses abonnés qui ont activé le SMS pour cet événement reçoivent un SMS.
+- [ ] AC4 — Un destinataire sans numéro de mobile ne reçoit pas de SMS, et l'envoi aux autres se poursuit sans erreur.
+- [ ] AC5 — Le SMS ne contient que le titre de l'incident, son lieu et son nouveau statut, jamais de commentaire interne ni de donnée privative d'un autre résident.
+- [ ] AC6 — L'envoi est asynchrone. Un échec ne bloque jamais le changement de statut.
+- [ ] AC7 — La suppression du compte (s48) efface aussi le numéro de mobile.
+
+### Dependencies
+s31, s35, s48.
+
+### Agentic notes
+- PRD : « Notifications email, push et SMS, avec préférences par canal ». Brief : US-24 (« SMS pour les urgences »). Ajoutée le 2026-12-03 après relecture du découpage.
+- AC2 (SMS désactivé par défaut) est une décision de l'agent : un SMS coûte, et il faut un numéro saisi. À confirmer en research.
+- Réutilise le fournisseur SMS de s31, en mode test (budget). Les tests simulent le fournisseur.
+- Le numéro de mobile est une donnée personnelle : AC7 le fait entrer dans la suppression de compte (s48).
 
 ## Story s49-agency-dashboard — Tableau de bord du cabinet
 Source: docs/prd.md
