@@ -211,6 +211,7 @@ s04.
 ### Agentic notes
 - Le type de second facteur (TOTP par application d'authentification, probablement) est à trancher en research. Il doit être gratuit et sans service externe payant (contrainte de budget).
 - Les comptes du seed doivent pouvoir s'enrôler pour la démonstration.
+- **Cette story modifie le comportement de s01 :** pour un gestionnaire ou un admin, la connexion de s01 AC6 exige désormais aussi le second facteur. Le test de s01 AC6 sur le gestionnaire du seed est à adapter dans le plan de cette story, comme un changement de comportement voulu ; la partie résident de ce test reste inchangée (AC4).
 - Le seuil de 5 essais et la durée de 15 minutes sont des valeurs proposées par l'agent, à confirmer à la validation du plan.
 - Codes de secours : non demandés par le PRD. À signaler en research, sans les ajouter d'office.
 - **Décision humaine du 2026-12-04** (audit du lot initial) : le super-admin, compte le plus puissant, est soumis à la 2FA (AC1), et un second facteur perdu se réinitialise (AC6, AC7). La réinitialisation de celui du super-admin lui-même est une procédure d'exploitation, à décrire dans `docs/deployment.md`.
@@ -291,7 +292,7 @@ s08.
 - **Risque (complexité 4).** Première intégration d'un service externe (API Adresse). Sa panne ne doit jamais laisser une adresse non validée en base.
 - Brief : US-05 et la section « Résidence, immeuble, lot ».
 - L'API Adresse (data.gouv.fr) est gratuite et sans clé. Il faut la simuler dans les tests.
-- **Super-admin :** la matrice du brief lui donne « Gérer résidences, immeubles, lots, gestionnaires », mais s46 lui interdit toute donnée métier d'un cabinet sans accès accordé. Décision de l'agent, à confirmer en research : hors de cette story et de s12, le super-admin ne gère que la création du cabinet et de son premier admin (s08).
+- **Super-admin :** la matrice du brief lui donne « Gérer résidences, immeubles, lots, gestionnaires », mais s08 AC7 lui interdit toute donnée métier d'un cabinet, et seul s46 l'ouvre temporairement. Décision de l'agent, à confirmer en research : hors de cette story et de s12, le super-admin ne gère que la création du cabinet et de son premier admin (s08).
 - Le masquage du niveau immeuble pour une résidence d'un seul immeuble est en s54.
 - **AC8, ajouté le 2026-12-04** (audit du lot initial) : sans lui, personne ne connaît le code que le résident saisit en s01. La régénération du code reste en s15.
 - **Fenêtre d'invariant :** une résidence créée ici n'a pas encore de gestionnaire. Ses incidents ne sont vus que de l'admin (s04 AC7) jusqu'à ce qu'un gestionnaire lui soit attribué en s12.
@@ -515,7 +516,7 @@ Source: docs/prd.md
 - [ ] AC5 — La catégorie, la priorité et la nature apparaissent sur la page de détail et dans la file du gestionnaire.
 
 ### Dependencies
-s12.
+s05, s12.
 
 ### Agentic notes
 - **Découpage revu le 2026-12-04 :** les transitions du cycle de vie sont en s05 depuis le retrait de s56. Cette story ajoute la qualification au passage « Qualifié ». Sa valeur propre : la priorité existe, ce qui permet le tri de s17 et les échéances de s41.
@@ -724,7 +725,7 @@ Source: docs/prd.md
 - [ ] AC5 — Le lien magique ne contourne pas le second facteur d'un gestionnaire, d'un admin ou du super-admin.
 
 ### Dependencies
-s07.
+s07, s08.
 
 ### Agentic notes
 - Brief : US-02.
@@ -937,12 +938,12 @@ Source: docs/prd.md
 2
 
 ### Acceptance criteria
-- [ ] AC1 — L'utilisateur active ou désactive chaque type d'événement sur le canal email, le seul qui existe à ce stade.
+- [ ] AC1 — L'utilisateur active ou désactive chaque type d'événement sur le canal email. Les autres canaux arrivent avec leurs propres réglages (push en s36, SMS en s55).
 - [ ] AC2 — Une notification désactivée n'est pas envoyée par email.
 - [ ] AC3 — Sans préférence enregistrée, les notifications email sont activées par défaut.
 
 ### Dependencies
-s28.
+s28, s29, s31.
 
 ### Agentic notes
 - Brief : US-24.
@@ -1085,9 +1086,10 @@ Source: docs/prd.md
 - [ ] AC2 — Chaque jour, le gestionnaire reçoit un email qui liste les incidents de son portefeuille en dépassement.
 - [ ] AC3 — Un incident résolu, clôturé, fusionné ou hors périmètre ne figure jamais dans la relance.
 - [ ] AC4 — Sans incident en dépassement, aucun email n'est envoyé.
+- [ ] AC5 — La relance quotidienne est un type d'événement des préférences (s35) : activée par défaut, le gestionnaire peut la désactiver.
 
 ### Dependencies
-s16, s28.
+s16, s35.
 
 ### Agentic notes
 - Brief : US-17.
@@ -1261,7 +1263,7 @@ Source: docs/prd.md
 
 ### Acceptance criteria
 - [ ] AC1 — Le résident demande la suppression de son compte depuis son profil, avec une confirmation.
-- [ ] AC2 — Après suppression, il ne peut plus se connecter, et ses données personnelles (email, téléphone) sont effacées.
+- [ ] AC2 — Après suppression, il ne peut plus se connecter, et ses données personnelles (dont son email) sont effacées.
 - [ ] AC3 — Ses incidents privatifs et leurs fichiers sont supprimés.
 - [ ] AC4 — Ses incidents et commentaires dans les parties communes restent visibles, anonymisés.
 - [ ] AC5 — Les photos qu'il a déposées sur des incidents de parties communes sont supprimées.
@@ -1272,6 +1274,7 @@ s06, s27, s39, s61.
 
 ### Agentic notes
 - **Contrainte RGPD du PRD.**
+- **Périmètre :** cette story couvre les résidents. La suppression sur demande pour un artisan ou un membre du personnel relève de la même exigence du PRD ; elle n'est pas couverte ici et doit être signalée en research, sans être ajoutée d'office.
 - **Décisions de l'agent, à confirmer en research :**
   - AC3 à AC5 (supprimer le privatif, anonymiser le commun) ;
   - la demande est faite par le résident lui-même, alors que le PRD dit seulement « suppression sur demande ».
@@ -1316,7 +1319,7 @@ Source: docs/prd.md
 - [ ] AC1 — Le tableau de bord affiche, par résidence : le délai moyen de résolution, le nombre d'incidents ouverts et le coût total des devis validés.
 - [ ] AC2 — Les indicateurs sont recalculés chaque nuit, et la date du dernier calcul est affichée.
 - [ ] AC3 — Les valeurs correspondent à un jeu de données de référence connu.
-- [ ] AC4 — Seul le personnel du cabinet y a accès, et seulement aux données de son cabinet.
+- [ ] AC4 — Seul le personnel du cabinet y a accès : l'admin pour toutes les résidences du cabinet, un gestionnaire pour celles de son portefeuille. Aucune donnée d'un autre cabinet n'y figure.
 
 ### Dependencies
 s23, s37.
