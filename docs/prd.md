@@ -48,45 +48,45 @@ Ce qu'on n'en reprend pas tel quel :
 
 ## Perimeter
 ### In scope (core loop)
-Le produit complet est livré par lots. Chaque lot ajoute une boucle de valeur complète à la précédente. Le lot 1, « Signaler et suivre », est la boucle centrale : un résident signale, le gestionnaire traite, le résident suit.
+La boucle centrale est « Signaler et suivre » : un résident signale, le gestionnaire traite, le résident suit. Le regroupement des stories en lots de livraison relève de `docs/lots.md`, pas de ce PRD.
 
 | Feature | Complexity (1-5) | Why this score |
 |---|---|---|
-| **Lot 1** — Inscription par email et mot de passe avec le code de l'immeuble, choix du lot ; connexion, déconnexion | 3 | Authentification, code d'immeuble, rattachement à la résidence |
-| **Lot 1** — Signalement avec titre, description, catégorie, lieu et une photo, dans son lot ou dans toute partie commune de sa résidence (jamais le lot d'un autre) | 3 | Envoi de fichier, servi uniquement aux personnes autorisées |
-| **Lot 1** — Visibilité selon le lieu de l'incident (tableau « Qui le voit » du brief) et isolation entre cabinets | 4 | Plusieurs rôles, trois niveaux de lieu, multi-tenant ; c'est le cœur de la valeur et de l'AuthZ |
-| **Lot 1** — Suivi : « Mes incidents », « Incidents de ma résidence », page de détail avec frise des statuts | 2 | Lecture |
-| **Lot 1** — File du gestionnaire, filtrée par résidence et par statut | 2 | Liste limitée au portefeuille |
-| **Lot 1** — Qualification et statuts simples (Signalé → En cours → Résolu, ou Rejeté hors périmètre) avec commentaire obligatoire | 3 | Machine à états, transitions autorisées par rôle |
-| **Lot 1 → 2** — Commentaires publics, puis commentaires internes (gestionnaire et artisan) | 2 | Visibilité selon le rôle |
-| **Lot 2** — Administration : résidences, immeubles, lots, parties communes ; import CSV des lots ; adresse validée par l'API Adresse | 3 | Formulaires, import, un service externe |
-| **Lot 2** — Gestionnaires invités et portefeuille ; validation du lot du résident par le gestionnaire | 3 | Rôles et périmètres |
-| **Lot 2** — Invitation d'un résident par le gestionnaire ; code d'immeuble régénérable | 2 | Invitation par email, renouvellement du code |
-| **Lot 2** — Paramètres du cabinet, dont le seuil de validation des devis de chaque résidence | 2 | Formulaire de configuration |
-| **Lot 2** — File du gestionnaire complète : tri par urgence et ancienneté, filtres par immeuble et par catégorie | 2 | Tri et filtres supplémentaires |
-| **Lot 2** — Double authentification obligatoire pour gestionnaires et admins | 3 | Second facteur à l'inscription et à la connexion |
-| **Lot 2** — Création d'un cabinet par le super-admin | 2 | CRUD réservé à la plateforme |
-| **Lot 2** — Référencement des artisans (métiers, zone d'intervention) | 2 | Formulaire et invitation |
-| **Lot 2** — Cycle de vie complet (11 statuts) : assignation, acceptation ou refus motivé, relance à 48 h ; l'artisan perd l'accès à l'incident 30 jours après sa clôture | 4 | Machine à états complète, travail asynchrone, accès limité dans le temps |
-| **Lot 2** — Devis PDF, validation par le gestionnaire, seuil de la résidence | 3 | Règles métier sur les montants |
-| **Lot 2** — Clôture de l'intervention avec photos avant/après et rapport | 2 | Fichiers |
-| **Lot 3** — Connexion par lien magique | 2 | Jeton à usage unique et à durée limitée |
-| **Lot 3** — Plusieurs photos, doublons du même lieu proposés avant l'envoi, « Moi aussi », fusion de doublons | 3 | Regroupement des abonnés et des pièces jointes |
-| **Lot 3** — Urgence : désignation du gestionnaire d'astreinte, SMS envoyé à ce gestionnaire, numéro d'urgence affiché au résident | 4 | Intégration externe |
-| **Lot 3** — Temps réel : file du gestionnaire, statut de l'incident, commentaires | 5 | Gardé malgré sa note : c'est la valeur « suivi en direct » promise aux résidents et au gestionnaire |
-| **Lot 3** — Notifications email, push et SMS, avec préférences par canal et par événement | 4 | Plusieurs canaux, asynchrone |
-| **Lot 3** — Confirmation ou réouverture par le résident, confirmation automatique à 7 jours | 3 | Tâches planifiées |
-| **Lot 4** — Conseil syndical : désignation de ses membres, accès aux devis de la résidence, avis sur les devis au-dessus du seuil | 3 | Nouveau rôle, vote majoritaire avec un délai |
-| **Lot 4** — Relances sur les délais cibles par priorité | 3 | Tâche planifiée |
-| **Lot 4** — Créneau d'intervention, résidents notifiés, fichier .ics | 3 | Notification et pièce jointe calendrier |
-| **Lot 4** — Historique par résidence pour l'AG, exports PDF et CSV | 3 | Génération de documents |
-| **Lot 4** — Un même compte artisan pour plusieurs cabinets | 4 | Isolation entre tenants pour un compte partagé |
-| **Lot 4** — Notation interne des artisans | 1 | CRUD |
-| **Lot 4** — Accès support en lecture seule, accordé temporairement par l'admin du cabinet et journalisé | 3 | Droit temporaire, audit |
-| **Lot 4** — RGPD : durée de conservation des photos et données, suppression sur demande | 3 | Purge planifiée, effacement cohérent |
-| **Lot 5** — Tableau de bord du cabinet (délai moyen, incidents ouverts, coût par résidence) | 3 | Agrégats recalculés chaque nuit |
-| **Lot 5** — Serveur MCP : utiliser l'application depuis un harnais d'agent, d'abord avec des outils de lecture pour tous les rôles, puis avec les outils d'écriture du gestionnaire, toujours avec les mêmes droits que l'utilisateur | 4 | Authentification par utilisateur, mêmes règles d'autorisation, contenu non fiable en entrée d'agent |
-| **Lot 5** — Suggestion de catégorie et d'urgence par IA à partir de la photo et de la description | 5 | Service externe non déterministe. Gardé malgré sa note : il réduit la friction du signalement (promesse « signaler en 30 secondes »). Placé au dernier lot, il ne retarde pas la boucle centrale ; toujours modifiable, son échec n'empêche jamais un signalement |
+| Inscription par email et mot de passe avec le code de l'immeuble, choix du lot ; connexion, déconnexion | 3 | Authentification, code d'immeuble, rattachement à la résidence |
+| Signalement avec titre, description, catégorie, lieu et une photo, dans son lot ou dans toute partie commune de sa résidence (jamais le lot d'un autre) | 3 | Envoi de fichier, servi uniquement aux personnes autorisées |
+| Visibilité selon le lieu de l'incident (tableau « Qui le voit » du brief) et isolation entre cabinets | 4 | Plusieurs rôles, trois niveaux de lieu, multi-tenant ; c'est le cœur de la valeur et de l'AuthZ |
+| Suivi : « Mes incidents », « Incidents de ma résidence », page de détail avec frise des statuts | 2 | Lecture |
+| File du gestionnaire, filtrée par résidence et par statut | 2 | Liste limitée au portefeuille |
+| Qualification et statuts simples (Signalé → En cours → Résolu, ou Rejeté hors périmètre) avec commentaire obligatoire | 3 | Machine à états, transitions autorisées par rôle |
+| Commentaires publics et commentaires internes (gestionnaire et artisan) | 2 | Visibilité selon le rôle |
+| Administration : résidences, immeubles, lots, parties communes ; import CSV des lots ; adresse validée par l'API Adresse | 3 | Formulaires, import, un service externe |
+| Gestionnaires invités et portefeuille ; validation du lot du résident par le gestionnaire | 3 | Rôles et périmètres |
+| Invitation d'un résident par le gestionnaire ; code d'immeuble régénérable | 2 | Invitation par email, renouvellement du code |
+| Paramètres du cabinet, dont le seuil de validation des devis de chaque résidence | 2 | Formulaire de configuration |
+| File du gestionnaire complète : tri par urgence et ancienneté, filtres par immeuble et par catégorie | 2 | Tri et filtres supplémentaires |
+| Double authentification obligatoire pour gestionnaires et admins | 3 | Second facteur à l'inscription et à la connexion |
+| Création d'un cabinet par le super-admin | 2 | CRUD réservé à la plateforme |
+| Référencement des artisans (métiers, zone d'intervention) | 2 | Formulaire et invitation |
+| Cycle de vie complet (11 statuts) : assignation, acceptation ou refus motivé, relance à 48 h ; l'artisan perd l'accès à l'incident 30 jours après sa clôture | 4 | Machine à états complète, travail asynchrone, accès limité dans le temps |
+| Devis PDF, validation par le gestionnaire, seuil de la résidence | 3 | Règles métier sur les montants |
+| Clôture de l'intervention avec photos avant/après et rapport | 2 | Fichiers |
+| Connexion par lien magique | 2 | Jeton à usage unique et à durée limitée |
+| Plusieurs photos, doublons du même lieu proposés avant l'envoi, « Moi aussi », fusion de doublons | 3 | Regroupement des abonnés et des pièces jointes |
+| Urgence : désignation du gestionnaire d'astreinte, SMS envoyé à ce gestionnaire, numéro d'urgence affiché au résident | 4 | Intégration externe |
+| Temps réel : file du gestionnaire, statut de l'incident, commentaires | 5 | Gardé malgré sa note : c'est la valeur « suivi en direct » promise aux résidents et au gestionnaire |
+| Notifications email, push et SMS, avec préférences par canal et par événement | 4 | Plusieurs canaux, asynchrone |
+| Confirmation ou réouverture par le résident, confirmation automatique à 7 jours | 3 | Tâches planifiées |
+| Conseil syndical : désignation de ses membres, accès aux devis de la résidence, avis sur les devis au-dessus du seuil | 3 | Nouveau rôle, vote majoritaire avec un délai |
+| Relances sur les délais cibles par priorité | 3 | Tâche planifiée |
+| Créneau d'intervention, résidents notifiés, fichier .ics | 3 | Notification et pièce jointe calendrier |
+| Historique par résidence pour l'AG, exports PDF et CSV | 3 | Génération de documents |
+| Un même compte artisan pour plusieurs cabinets | 4 | Isolation entre tenants pour un compte partagé |
+| Notation interne des artisans | 1 | CRUD |
+| Accès support en lecture seule, accordé temporairement par l'admin du cabinet et journalisé | 3 | Droit temporaire, audit |
+| RGPD : durée de conservation des photos et données, suppression sur demande | 3 | Purge planifiée, effacement cohérent |
+| Tableau de bord du cabinet (délai moyen, incidents ouverts, coût par résidence) | 3 | Agrégats recalculés chaque nuit |
+| Serveur MCP : utiliser l'application depuis un harnais d'agent, d'abord avec des outils de lecture pour tous les rôles, puis avec les outils d'écriture du gestionnaire, toujours avec les mêmes droits que l'utilisateur | 4 | Authentification par utilisateur, mêmes règles d'autorisation, contenu non fiable en entrée d'agent |
+| Suggestion de catégorie et d'urgence par IA à partir de la photo et de la description | 5 | Service externe non déterministe. Gardé malgré sa note : il réduit la friction du signalement (promesse « signaler en 30 secondes »). Il ne doit pas retarder la boucle centrale ; toujours modifiable, son échec n'empêche jamais un signalement |
 
 Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / several states · 4 integrations, payments, roles · 5 real-time, migrations, external systems. A 5 is an out-of-scope candidate — keep it only if it IS the core value.
 
@@ -113,7 +113,7 @@ Par rapport à la situation actuelle (email, téléphone, relances à la main) :
 - **Budget :** nul. On utilise des solutions gratuites, de préférence open source ou auto-hébergées ; à défaut, des modes test des services payants (SMS, email, LLM…).
 - **Plateforme :** PWA, sur mobile pour les résidents et les artisans, sur desktop pour les gestionnaires. Aucun choix ne doit bloquer un futur client natif : toute la logique métier doit être accessible hors du front web.
 - **Sécurité :**
-  - isolation entre cabinets dès le lot 1, même avec un seul cabinet ;
+  - isolation entre cabinets dès la première story livrée, même avec un seul cabinet ;
   - aucun fichier servi par une URL publique ;
   - double authentification pour les gestionnaires et les admins ;
   - journalisation des actions sensibles (validation de devis, accès support, changement de rôle).
@@ -128,9 +128,9 @@ Par rapport à la situation actuelle (email, téléphone, relances à la main) :
   - un LLM pour les suggestions.
 
 ## Success criteria
-**Livraison, à chaque lot :**
-- Le lot est déployé à une URL accessible, avec des données de démonstration chargées par seed, et le smoke test passe en production.
-- Le scénario de démonstration du lot se déroule de bout en bout sur l'URL déployée. Pour le lot 1, c'est le scénario du brief : Marie, Paul et le gestionnaire.
+**Livraison, à chaque story livrée :**
+- La story est déployée à une URL accessible, avec des données de démonstration chargées par seed, et le smoke test passe en production.
+- Le scénario de démonstration de la boucle centrale, celui du brief (Marie, Paul et le gestionnaire), se déroule de bout en bout sur l'URL déployée.
 - Le projet se lance en local en une commande.
 
 **Sécurité, vérifiée par des tests automatisés :**
@@ -139,7 +139,8 @@ Par rapport à la situation actuelle (email, téléphone, relances à la main) :
 - les mêmes règles vérifiées via le serveur MCP : un agent connecté comme résident ne voit jamais un incident privatif d'un autre résident.
 
 **Mesurables :**
-- **Lot 3 :** un signalement d'urgence déclenche le SMS (en mode test) en moins de 30 s ; un changement de statut apparaît chez le résident, sans recharger la page, en moins de 3 s.
-- **Lot 5 :** une suggestion par l'IA arrive en moins de 5 s ; sinon elle est ignorée et le signalement n'est jamais bloqué.
+- **Urgence :** un signalement d'urgence déclenche le SMS (en mode test) en moins de 30 s.
+- **Temps réel :** un changement de statut apparaît chez le résident, sans recharger la page, en moins de 3 s.
+- **Suggestion par IA :** une suggestion arrive en moins de 5 s ; sinon elle est ignorée et le signalement n'est jamais bloqué.
 
 **Hypothèse :** sur une résidence pilote, au moins 70 % des signalements passent par CoproSignal après 2 mois, et le gestionnaire met à jour au moins 90 % des statuts dans l'outil, avec un registre des signalements hors outil tenu par le gestionnaire comme dénominateur. Ce critère n'est mesurable qu'avec une résidence pilote ; d'ici là, il reste explicitement non vérifié.
