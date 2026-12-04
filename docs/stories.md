@@ -5,19 +5,7 @@
 
 Source de toutes les stories : `docs/prd.md` (découpage initial). Référence vivante : `docs/brief.md`. Ses critères d'acceptation s'appliquent sauf mention contraire.
 
-Les stories sont ordonnées par dépendance et regroupées par lot du PRD. Une seule exception à l'ordre des lots : s38, voir sa note. Les ids s54 et s55, ajoutés après la première relecture, sont placés à leur rang de dépendance (après s09 et s35) : un id ne se renumérote pas. De même, les ids s56, s59 et s60 viennent du recalibrage des notes du 2026-12-03, qui a découpé les stories notées 5 : s56 suit s16, s59 suit s44, s60 suit s62. s62, ajoutée par le découpage de s52 le 2026-12-03, suit s52. L'id s57 n'a jamais été attribué (le découpage prévu a été fusionné dans s56) et s58, retirée du périmètre le 2026-12-03 après relecture, n'est pas réutilisé. s61, ajoutée après cette même relecture, suit s15.
-
-| Lot | Stories |
-|---|---|
-| 1 — Signaler et suivre | s01 → s06 |
-| 2 — Faire intervenir un artisan, administrer | s07 → s24, dont s54, s56 et s61 |
-| 3 — Réagir vite | s25 → s38, dont s55 |
-| 4 — Gouverner et piloter | s39 → s48, dont s59 |
-| 5 — Intelligence et ouverture | s49 → s53, dont s60 et s62 |
-
----
-
-# Lot 1 — Signaler et suivre
+Les stories sont ordonnées par dépendance. Leur regroupement en lots de livraison relève de `docs/lots.md`, pas de ce fichier. Les ids s54 et s55, ajoutés après la première relecture, sont placés à leur rang de dépendance (après s09 et s35) : un id ne se renumérote pas. De même, les ids s56, s59 et s60 viennent du recalibrage des notes du 2026-12-03, qui a découpé les stories notées 5 : s56 suit s16, s59 suit s44, s60 suit s62. s62, ajoutée par le découpage de s52 le 2026-12-03, suit s52. L'id s57 n'a jamais été attribué (le découpage prévu a été fusionné dans s56) et s58, retirée du périmètre le 2026-12-03 après relecture, n'est pas réutilisé. s61, ajoutée après cette même relecture, suit s15. s63 et s64 viennent de l'audit du lot initial du 2026-12-04 : s63 (email de changement de statut, séparé de s28) suit s61, s64 (mot de passe oublié) suit s08.
 
 ## Story s01-resident-signup — Inscription avec le code de l'immeuble
 Source: docs/prd.md
@@ -40,9 +28,9 @@ Source: docs/prd.md
 Aucune. Première story.
 
 ### Agentic notes
-- **Le seed :** cette story crée le seed de démonstration, qui est une tâche de la story et non une story à part. Il contient un cabinet, la résidence « Les Jardins du Parc » avec les bâtiments A et B, leurs lots, les parties communes de la résidence (parking, portail…) et de chaque immeuble (hall, ascenseur…), un gestionnaire rattaché à la résidence, et deux résidents (Marie en B, Paul en A). C'est le scénario du lot 1 dans le brief.
-- **Multi-tenant dès cette story** (contrainte du PRD) : chaque donnée métier porte son cabinet.
-- **Pas de validation du lot** par le gestionnaire au lot 1 : elle arrive en s14.
+- **Le seed :** la Fondation pose le mécanisme de seed (`docs/chiffrage.md`). Cette story y ajoute le jeu de démonstration, en tâche de la story. Il contient un cabinet, la résidence « Les Jardins du Parc » avec les bâtiments A et B, leurs lots, les parties communes de la résidence (parking, portail…) et de chaque immeuble (hall, ascenseur…), un gestionnaire rattaché à la résidence, et deux résidents (Marie en B, Paul en A). C'est le scénario de la boucle centrale dans le brief.
+- **Multi-tenant** (contrainte du PRD) : le socle d'isolation vient de la Fondation ; cette story l'applique à ses propres données, qui portent chacune leur cabinet.
+- **Pas de validation du lot** par le gestionnaire ici : elle arrive en s14.
 - **PWA :** les écrans résident sont pensés mobile d'abord.
 - **Futur client natif** (contrainte du PRD) : l'authentification ne doit pas dépendre uniquement d'un cookie de session lié au front web. À trancher par `/ztp-architect`.
 
@@ -68,9 +56,10 @@ s01.
 
 ### Agentic notes
 - Le brief (US-08, US-31) décrit l'organisation résidence / immeuble / lot dans sa section « Résidence, immeuble, lot ».
-- La liste des catégories n'est pas définie dans le brief. Il faut une liste fixe pour le lot 1, à proposer en research.
-- Une seule photo au lot 1. Plusieurs photos arrivent en s26.
+- La liste des catégories n'est pas définie dans le brief. Il faut une liste fixe, à proposer en research.
+- Une seule photo ici. Plusieurs photos arrivent en s26.
 - **Piège :** contrôler le lieu côté serveur, pas seulement dans le formulaire.
+- **Stockage privé :** le stockage sans URL publique et les liens temporaires viennent de la Fondation. Cette story les utilise ; AC7 vérifie qu'elle ne les contourne pas.
 
 ## Story s03-incident-visibility — Voir les incidents de ma résidence selon leur lieu
 Source: docs/prd.md
@@ -98,8 +87,9 @@ s02.
 - **Risque (complexité 4).** C'est le cœur de l'autorisation du produit, et la plupart des fuites viennent d'ici. Le tableau « Qui le voit » du brief est la spécification. Le PRD exige un test par ligne de ce tableau et un test d'isolation entre deux cabinets.
 - **Piège :** la règle doit s'appliquer au même endroit pour la liste, le détail et les fichiers, pas recopiée à chaque écran. Le brief suggère une approche par attributs (ABAC) ; le choix revient à `/ztp-architect`.
 - Le seed doit contenir un second cabinet pour tester AC7.
+- **Stockage privé :** les liens temporaires viennent de la Fondation. AC8 vérifie seulement qu'ils ne sont délivrés qu'après la règle de visibilité.
 - La visibilité du gestionnaire et de l'admin du cabinet est traitée en s04, celle de l'abonné « Moi aussi » en s27, celle du conseil syndical en s39, celle de l'artisan en s19.
-- Scénario du lot 1 : Paul (A) voit l'éclairage du parking signalé par Marie (B), mais pas la fuite sous l'évier de Marie.
+- Scénario du brief : Paul (A) voit l'éclairage du parking signalé par Marie (B), mais pas la fuite sous l'évier de Marie.
 
 ## Story s04-manager-queue — File des incidents du gestionnaire
 Source: docs/prd.md
@@ -122,7 +112,7 @@ Source: docs/prd.md
 s03.
 
 ### Agentic notes
-- Le portefeuille est défini par le seed au lot 1 ; il devient administrable en s12.
+- Le portefeuille est défini par le seed ; il devient administrable en s12.
 - Pas de temps réel ici : il arrive en s33. Le tri par urgence et les autres filtres arrivent en s17.
 - Il faut un second gestionnaire et une seconde résidence dans le seed pour tester AC2. Le seed ajoute un admin du cabinet pour AC7 ; l'admin n'a pas encore d'écran d'administration avant s09.
 
@@ -147,7 +137,7 @@ s04.
 
 ### Agentic notes
 - **Machine à états explicite**, transitions autorisées par rôle (point d'attention du brief).
-- **Statuts provisoires :** les statuts du lot 1 (Signalé, En cours, Résolu, Rejeté) sont un sous-ensemble provisoire. s56 les remplace par le cycle de vie complet du brief (`docs/brief-diagrams/cycle-de-vie-incident.png`). Il faut modéliser de façon à ce que ce remplacement reste une évolution, pas une réécriture.
+- **Statuts provisoires :** les statuts de cette story (Signalé, En cours, Résolu, Rejeté) sont un sous-ensemble provisoire. s56 les remplace par le cycle de vie complet du brief (`docs/brief-diagrams/cycle-de-vie-incident.png`). Il faut modéliser de façon à ce que ce remplacement reste une évolution, pas une réécriture.
 - « Rejeté » correspond au motif « hors périmètre du syndic » (US-13).
 - Scénario : parking « En cours » avec le commentaire « Électricien prévu jeudi », fuite privative « Rejeté », puis parking « Résolu ».
 
@@ -173,24 +163,22 @@ s05.
 - Les commentaires internes arrivent en s21, le temps réel en s34.
 - Le contenu des commentaires est saisi par les utilisateurs : il faut l'échapper à l'affichage.
 
----
-
-# Lot 2 — Faire intervenir un artisan, administrer
-
 ## Story s07-staff-two-factor — Double authentification du personnel
 Source: docs/prd.md
 
-**As a** gestionnaire ou admin du cabinet **I want** une double authentification obligatoire **so that** un mot de passe volé ne suffise pas à accéder au portefeuille.
+**As a** gestionnaire, admin du cabinet ou super-admin **I want** une double authentification obligatoire **so that** un mot de passe volé ne suffise pas à accéder au portefeuille.
 
 ### Complexity
 3
 
 ### Acceptance criteria
-- [ ] AC1 — À sa première connexion, un gestionnaire ou un admin sans second facteur doit en enrôler un avant d'accéder à quoi que ce soit.
+- [ ] AC1 — À sa première connexion, un gestionnaire, un admin ou le super-admin sans second facteur doit en enrôler un avant d'accéder à quoi que ce soit.
 - [ ] AC2 — Une fois enrôlé, la connexion exige un code valide en plus du mot de passe.
 - [ ] AC3 — Un code faux ou expiré refuse la connexion.
 - [ ] AC4 — Une connexion d'un résident ne demande pas de second facteur.
 - [ ] AC5 — Après 5 codes faux d'affilée, toute tentative est refusée pendant 15 minutes, même avec un code valide.
+- [ ] AC6 — L'admin du cabinet réinitialise le second facteur d'un gestionnaire de son cabinet, et le super-admin celui d'un admin de cabinet. Le compte réinitialisé doit en enrôler un nouveau à sa connexion suivante.
+- [ ] AC7 — Chaque réinitialisation est journalisée avec son auteur, le compte visé et sa date. Un admin ne peut pas réinitialiser un compte d'un autre cabinet.
 
 ### Dependencies
 s04.
@@ -200,6 +188,8 @@ s04.
 - Les comptes du seed doivent pouvoir s'enrôler pour la démonstration.
 - Le seuil de 5 essais et la durée de 15 minutes sont des valeurs proposées par l'agent, à confirmer à la validation du plan.
 - Codes de secours : non demandés par le PRD. À signaler en research, sans les ajouter d'office.
+- **Décision humaine du 2026-12-04** (audit du lot initial) : le super-admin, compte le plus puissant, est soumis à la 2FA (AC1), et un second facteur perdu se réinitialise (AC6, AC7). La réinitialisation de celui du super-admin lui-même est une procédure d'exploitation, à décrire dans `docs/deployment.md`.
+- L'admin n'a pas d'écran d'administration avant s09 : AC6 apporte le sien, limité à la liste des gestionnaires du cabinet.
 
 ## Story s08-create-agency — Création d'un cabinet par le super-admin
 Source: docs/prd.md
@@ -221,9 +211,34 @@ Source: docs/prd.md
 s07.
 
 ### Agentic notes
-- C'est le premier envoi d'email du produit : le fournisseur d'email doit être gratuit ou en mode test. Le choix revient à `/ztp-architect`.
-- Le compte super-admin vient du seed.
+- C'est le premier envoi d'email du produit, sauf si s64 est livrée avant : le fournisseur d'email doit être gratuit ou en mode test. Le choix revient à `/ztp-architect`.
+- Le compte super-admin vient du seed de démonstration. Sa création en production, sans seed ni mot de passe connu, est une procédure d'exploitation qui relève de `docs/deployment.md` (jalon 04).
 - AC6 découle du PRD (syndics bénévoles traités comme un cabinet d'une seule résidence). Le caractère facultatif du SIRET pour un bénévole est à confirmer en research.
+
+## Story s64-password-reset — Réinitialiser un mot de passe oublié
+Source: docs/prd.md
+
+**As a** utilisateur **I want** réinitialiser mon mot de passe par un lien reçu par email **so that** je retrouve l'accès sans appeler le syndic.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — Une demande de réinitialisation envoie à l'adresse du compte un lien qui permet de choisir un nouveau mot de passe ; l'ancien est ensuite refusé.
+- [ ] AC2 — La demande pour un email inconnu affiche le même message que pour un email connu.
+- [ ] AC3 — Un lien de plus de 30 minutes, ou déjà utilisé, est refusé.
+- [ ] AC4 — Après la réinitialisation, les sessions déjà ouvertes du compte sont fermées.
+- [ ] AC5 — La réinitialisation ne contourne pas le second facteur d'un gestionnaire, d'un admin ou du super-admin : il reste exigé à la connexion suivante.
+
+### Dependencies
+s07.
+
+### Agentic notes
+- **Décision humaine du 2026-12-04** (audit du lot initial) : absente du brief, ajoutée au périmètre du PRD. Sans elle, un utilisateur qui oublie son mot de passe n'a aucun recours dans l'outil.
+- La durée de 30 minutes est une valeur proposée par l'agent, à confirmer à la validation du plan.
+- Le lien magique (s25) reste une story à part : il évite le mot de passe, il ne le remplace pas.
+- **Futur client natif :** comme pour s25, l'URL du lien ne doit pas empêcher un jour d'ouvrir l'application.
+- Si cette story est livrée avant s08, c'est elle qui branche le fournisseur d'email (choix de `/ztp-architect`).
 
 ## Story s09-manage-residences — Gérer résidences, immeubles et lots
 Source: docs/prd.md
@@ -241,6 +256,7 @@ Source: docs/prd.md
 - [ ] AC5 — Un lot rattaché à un résident ou à un incident ne peut pas être supprimé.
 - [ ] AC6 — L'admin ajoute un immeuble à une résidence existante. Chaque immeuble reçoit un code d'adhésion unique.
 - [ ] AC7 — Un admin ne voit et ne modifie que les résidences de son cabinet.
+- [ ] AC8 — L'admin, et le gestionnaire pour les résidences de son portefeuille, voient le code d'adhésion de chaque immeuble, à transmettre aux résidents.
 
 ### Dependencies
 s08.
@@ -251,6 +267,7 @@ s08.
 - L'API Adresse (data.gouv.fr) est gratuite et sans clé. Il faut la simuler dans les tests.
 - **Super-admin :** la matrice du brief lui donne « Gérer résidences, immeubles, lots, gestionnaires », mais s46 lui interdit toute donnée métier d'un cabinet sans accès accordé. Décision de l'agent, à confirmer en research : hors de cette story et de s12, le super-admin ne gère que la création du cabinet et de son premier admin (s08).
 - Le masquage du niveau immeuble pour une résidence d'un seul immeuble est en s54.
+- **AC8, ajouté le 2026-12-04** (audit du lot initial) : sans lui, personne ne connaît le code que le résident saisit en s01. La régénération du code reste en s15.
 - **Fenêtre d'invariant :** une résidence créée ici n'a pas encore de gestionnaire. Ses incidents ne sont vus que de l'admin (s04 AC7) jusqu'à ce qu'un gestionnaire lui soit attribué en s12.
 
 ## Story s54-hide-building-level — Masquer le niveau immeuble d'une résidence à un seul immeuble
@@ -381,7 +398,7 @@ s12.
 
 ### Agentic notes
 - Brief : US-01 (« compte en attente jusqu'à validation du lot »). Cette story modifie le comportement de s01.
-- Les résidents déjà inscrits au lot 1 doivent être considérés comme validés. C'est une donnée existante à traiter.
+- Les résidents inscrits avant cette story doivent être considérés comme validés. C'est une donnée existante à traiter.
 
 ## Story s15-invite-resident — Inviter un résident et régénérer le code d'immeuble
 Source: docs/prd.md
@@ -418,7 +435,7 @@ Source: docs/prd.md
 - [ ] AC1 — Le gestionnaire signale un incident (titre, description, catégorie, lieu, une photo facultative) dans une partie commune ou un lot d'une résidence de son portefeuille. L'admin du cabinet le peut dans toutes les résidences du cabinet.
 - [ ] AC2 — Un lieu hors du portefeuille du gestionnaire, ou d'un autre cabinet, est refusé côté serveur, même par une requête forgée hors de l'interface.
 - [ ] AC3 — Le gestionnaire peut désigner le résident pour le compte duquel il signale, parmi les résidents validés de la résidence. Pour un incident privatif, la désignation est obligatoire, et seuls les résidents de ce lot peuvent être désignés.
-- [ ] AC4 — Le résident désigné a sur l'incident la même visibilité que l'auteur, et l'incident apparaît dans ses « Mes incidents ». Les stories suivantes (s28, s37) le traitent aussi comme l'auteur.
+- [ ] AC4 — Le résident désigné a sur l'incident la même visibilité que l'auteur, et l'incident apparaît dans ses « Mes incidents ». Les stories suivantes (s63, s37) le traitent aussi comme l'auteur.
 - [ ] AC5 — L'incident indique qu'il a été saisi par le gestionnaire, et pour le compte de qui.
 - [ ] AC6 — Un résident ne peut pas signaler pour le compte d'un autre.
 
@@ -432,6 +449,30 @@ s04, s14.
 - La photo est facultative ici, contrairement à s02 : un appel téléphonique n'en fournit pas. C'est une décision de l'agent, à confirmer en research.
 - La désignation d'un résident est facultative pour une partie commune (un constat du gestionnaire lui-même), et obligatoire pour un lot privatif (AC3) : sans elle, personne dans le lot ne verrait l'incident.
 
+## Story s63-status-email — Prévenir l'auteur par email d'un changement de statut
+Source: docs/prd.md
+
+**As a** résident **I want** recevoir un email quand le statut de mon incident change **so that** je n'aie pas à revenir vérifier.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — À chaque changement de statut, l'auteur de l'incident et le résident désigné (s61) reçoivent un email avec le titre de l'incident, son nouveau statut et le commentaire du changement.
+- [ ] AC2 — L'email ne contient que ce que le destinataire voit sur la page de détail. Son lien mène à l'incident et exige une connexion.
+- [ ] AC3 — La personne qui fait le changement ne reçoit pas d'email pour sa propre action.
+- [ ] AC4 — L'envoi est asynchrone : une panne du fournisseur d'email ne bloque pas le changement de statut, et l'envoi est réessayé.
+
+### Dependencies
+s05, s61.
+
+### Agentic notes
+- **Risque (complexité 4).** C'est le premier envoi asynchrone d'événements du produit. Le mécanisme (file, tâche de fond) est un choix de `/ztp-architect` ; s28, s29, s41 et s55 le réutiliseront.
+- **Découpage du 2026-12-04** (audit du lot initial) : séparée de s28 pour que le résident, qui se connecte rarement (PRD), sache que son incident avance sans dépendre des abonnés ni de l'artisan.
+- Brief : US-24, partie email. Pas de préférences avant s35 : l'email est toujours envoyé.
+- **Tests :** ils simulent le fournisseur ; aucun vrai email.
+- **Futur client natif :** la logique de notification ne vit pas dans le front.
+
 ## Story s16-qualify-incident — Qualifier un incident
 Source: docs/prd.md
 
@@ -443,7 +484,7 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — Le gestionnaire qualifie un incident « Signalé » ou « En cours » en lui donnant une catégorie, une priorité et sa nature (commune ou privative). La qualification est enregistrée avec son auteur et sa date.
 - [ ] AC2 — Une qualification sans catégorie, sans priorité ou sans nature est refusée.
-- [ ] AC3 — Qualifier ne change pas le statut : les statuts et les transitions du lot 1 (s05) restent ceux en vigueur.
+- [ ] AC3 — Qualifier ne change pas le statut : les statuts et les transitions de s05 restent ceux en vigueur.
 - [ ] AC4 — Seul un gestionnaire du portefeuille ou l'admin du cabinet peut qualifier.
 - [ ] AC5 — La catégorie, la priorité et la nature apparaissent sur la page de détail et dans la file du gestionnaire.
 
@@ -451,7 +492,7 @@ Source: docs/prd.md
 s12.
 
 ### Agentic notes
-- **Découpage :** cette story ne fait que la qualification. Le passage au cycle de vie complet, avec la reprise des données du lot 1, est en s56. Sa valeur propre : la priorité existe, ce qui permet le tri de s17.
+- **Découpage :** cette story ne fait que la qualification. Le passage au cycle de vie complet, avec la reprise des incidents aux statuts de s05, est en s56. Sa valeur propre : la priorité existe, ce qui permet le tri de s17.
 - Les valeurs de priorité ne sont pas dans le brief. Les délais de US-17 (24 h, 72 h, 15 jours) suggèrent trois niveaux ; à confirmer en research.
 - La catégorie choisie par le résident (s02) peut être corrigée ici.
 
@@ -468,7 +509,7 @@ Source: docs/prd.md
 - [ ] AC2 — Qualifier un incident « Signalé » (s16) le fait passer « Qualifié ».
 - [ ] AC3 — Un incident privatif « Qualifié » peut être passé « Hors périmètre » avec le motif « hors périmètre du syndic », puis « Clôturé ».
 - [ ] AC4 — Le gestionnaire passe un incident « Qualifié » à « Résolu » sans artisan ni devis, avec un commentaire obligatoire (résolution sans intervention).
-- [ ] AC5 — Les incidents existants aux statuts du lot 1 sont repris dans le nouveau cycle sans perte d'historique.
+- [ ] AC5 — Les incidents existants aux statuts de s05 sont repris dans le nouveau cycle sans perte d'historique.
 - [ ] AC6 — Seul un gestionnaire du portefeuille ou l'admin du cabinet peut effectuer ces transitions.
 
 ### Dependencies
@@ -499,8 +540,8 @@ s16.
   | Résolu | Assigné | s37, réouverture (vers Qualifié si aucun artisan n'était assigné) |
   | Clôturé | Assigné | s37 — **écart au diagramme**, réouverture jusqu'à J+15 après « Résolu » (vers Qualifié si aucun artisan n'était assigné) |
 
-- Sans AC4, aucune résolution n'est possible entre le ship de s56 et celui de s24 : c'est ce qui garde la boucle du lot 1 en état de marche.
-- **AC5, la reprise des données :** le mapping des statuts du lot 1 (Signalé, En cours, Rejeté, Résolu) vers le nouveau cycle est à proposer en research et à valider avec le plan. Un incident déjà qualifié en s16 a ce qu'il faut pour être « Qualifié » ; pour un incident « En cours » non qualifié, la règle reste à trancher.
+- Sans AC4, aucune résolution n'est possible entre le ship de s56 et celui de s24 : c'est ce qui garde la boucle signaler → traiter → suivre en état de marche.
+- **AC5, la reprise des données :** le mapping des statuts de s05 (Signalé, En cours, Rejeté, Résolu) vers le nouveau cycle est à proposer en research et à valider avec le plan. Un incident déjà qualifié en s16 a ce qu'il faut pour être « Qualifié » ; pour un incident « En cours » non qualifié, la règle reste à trancher.
 - Hors périmètre → Clôturé : immédiat ou par une action du gestionnaire ? Le diagramme ne le précise pas ; à trancher en research.
 
 ## Story s17-manager-queue-full — File complète du gestionnaire
@@ -616,7 +657,7 @@ s06, s20.
 - Brief : US-23, version complète. La matrice du brief réserve les commentaires internes au gestionnaire du portefeuille, à l'admin et à l'artisan assigné.
 - **Pièges :**
   - un artisan dont la mission est refusée (s20) ou réassignée perd l'accès aux commentaires internes ;
-  - un commentaire interne ne doit fuir par aucun chemin indirect : compteur de commentaires, aperçu, email (s28), temps réel (s34), MCP (s50).
+  - un commentaire interne ne doit fuir par aucun chemin indirect : compteur de commentaires, aperçu, email (s63, s28), temps réel (s34), MCP (s50).
 
 ## Story s22-submit-quote — Déposer un devis
 Source: docs/prd.md
@@ -661,7 +702,7 @@ s13, s22.
 
 ### Agentic notes
 - **Brief :** US-16.
-- **Le seuil ne bloque pas encore.** L'avis du conseil syndical est au lot 4 (s40). D'ici là, un devis au-dessus du seuil est seulement signalé. C'est s40 qui ajoute l'étape « Avis du conseil » du diagramme.
+- **Le seuil ne bloque pas encore.** L'avis du conseil syndical arrive en s40. D'ici là, un devis au-dessus du seuil est seulement signalé. C'est s40 qui ajoute l'étape « Avis du conseil » du diagramme.
 - **Refus d'un devis :** le diagramme ne montre pas de transition « devis refusé ». Le retour à « Assigné » est à confirmer en research.
 - **AC5 :** répond à la contrainte du PRD sur la journalisation des validations de devis.
 
@@ -687,10 +728,6 @@ s23.
 - Brief : US-21.
 - AC4, qui précise qui voit quoi parmi les pièces jointes, est une décision de l'agent ; à confirmer en research.
 - AC3 (Travaux faits → Résolu par le gestionnaire) : le diagramme ne nomme pas l'acteur ; à confirmer en research.
-
----
-
-# Lot 3 — Réagir vite
 
 ## Story s25-magic-link — Connexion par lien magique
 Source: docs/prd.md
@@ -761,28 +798,27 @@ s03, s56.
 - **Règle de visibilité étendue, décidée le 2026-12-03** et reportée dans le PRD (Reference) : AC1 (aperçu limité) et AC6 (abonné = auteur) ajoutent deux lignes au tableau « Qui le voit ». Les tests de s03 restent verts : ils portent sur un résident qui n'est ni auteur ni abonné.
 - Le PRD exclut la détection de doublons par IA : la proposition se fait par lieu uniquement.
 
-## Story s28-email-notifications — Notifications par email
+## Story s28-email-notifications — Notifications par email aux abonnés et au gestionnaire
 Source: docs/prd.md
 
-**As a** utilisateur **I want** être prévenu par email des événements de mes incidents **so that** je n'aie pas à vérifier moi-même.
+**As a** utilisateur **I want** être prévenu par email des événements des incidents que je suis **so that** je n'aie pas à vérifier moi-même.
 
 ### Complexity
-4
+3
 
 ### Acceptance criteria
-- [ ] AC1 — L'auteur, le résident désigné (s61) et les abonnés d'un incident reçoivent un email à chaque changement de statut.
+- [ ] AC1 — Les abonnés « Moi aussi » (s27) d'un incident reçoivent, à chaque changement de statut, le même email que son auteur (s63).
 - [ ] AC2 — Le gestionnaire du portefeuille reçoit un email quand un artisan refuse une mission.
 - [ ] AC3 — L'email ne contient que ce que le destinataire a le droit de voir : aucun commentaire interne, aucune donnée de devis pour un résident.
-- [ ] AC4 — Les emails sont envoyés en asynchrone. Une panne du fournisseur ne bloque pas le changement de statut.
+- [ ] AC4 — Ces emails passent par l'envoi asynchrone de s63 : une panne du fournisseur ne bloque ni le changement de statut ni le refus de mission.
 
 ### Dependencies
-s27, s20.
+s63, s27, s20.
 
 ### Agentic notes
-- **Risque (complexité 4).** Premier envoi asynchrone d'événements. Chaque email doit être filtré selon les droits de son destinataire.
+- **Découpage du 2026-12-04** (audit du lot initial) : l'email à l'auteur et au résident désigné est passé en s63, avec l'envoi asynchrone. Cette story étend les destinataires ; elle ne construit pas de nouveau mécanisme d'envoi.
 - Brief : US-24, partie email. Les préférences arrivent en s35, le push en s36.
-- Le budget impose un fournisseur gratuit ou un mode test.
-- Futur client natif : la logique de notification ne doit pas vivre dans le front.
+- **Piège :** chaque email reste filtré selon les droits de son destinataire. Un abonné voit ce que voit l'auteur (s27 AC6), pas plus.
 
 ## Story s29-merge-duplicates — Fusionner des doublons
 Source: docs/prd.md
@@ -931,7 +967,7 @@ s28.
 
 ### Agentic notes
 - Brief : US-24.
-- Les types d'événements se déduisent des notifications existantes (s28, s29, s31). Leur liste est à fixer en research.
+- Les types d'événements se déduisent des notifications existantes (s63, s28, s29, s31). Leur liste est à fixer en research.
 - AC3 est une décision par défaut de l'agent.
 - **Canaux suivants :** le modèle des préférences est par couple canal × type d'événement. s36 y ajoute le push, s55 le SMS ; chacun apporte ses propres réglages.
 - **Hors préférences :** le SMS d'astreinte de s31, adressé au gestionnaire, n'est pas désactivable. C'est une décision de l'agent, à confirmer en research.
@@ -951,6 +987,7 @@ Source: docs/prd.md
 - [ ] AC4 — Un destinataire sans numéro de mobile ne reçoit pas de SMS, et l'envoi aux autres se poursuit sans erreur.
 - [ ] AC5 — Le SMS ne contient que le titre de l'incident, son lieu et son nouveau statut, jamais de commentaire interne ni de donnée privative d'un autre résident.
 - [ ] AC6 — L'envoi est asynchrone. Un échec ne bloque jamais le changement de statut.
+- [ ] AC7 — La suppression du compte (s48) efface aussi le numéro de mobile.
 
 ### Dependencies
 s31, s35.
@@ -959,7 +996,7 @@ s31, s35.
 - PRD : « Notifications email, push et SMS, avec préférences par canal ». Brief : US-24 (« SMS pour les urgences »). Ajoutée le 2026-12-03 après relecture du découpage.
 - AC2 (SMS désactivé par défaut) est une décision de l'agent : un SMS coûte, et il faut un numéro saisi. À confirmer en research.
 - Réutilise le fournisseur SMS de s31, en mode test (budget). Les tests simulent le fournisseur.
-- Le numéro de mobile est une donnée personnelle : il entre dans la suppression de compte (s48).
+- Le numéro de mobile est une donnée personnelle : AC7 le fait entrer dans la suppression de compte (s48), qui peut avoir été livrée avant.
 
 ## Story s36-push-notifications — Notifications push
 Source: docs/prd.md
@@ -1027,13 +1064,9 @@ Source: docs/prd.md
 s37.
 
 ### Agentic notes
-- **Écart d'ordre assumé :** le PRD range cette règle au lot 2, mais le statut « Clôturé » ne devient atteignable depuis « Résolu » qu'avec s37 (lot 3). Elle est donc placée ici.
+- **Ordre :** le statut « Clôturé » ne devient atteignable depuis « Résolu » qu'avec s37. Cette story vient donc après s37.
 - **Liens temporaires :** leur durée de vie doit rester courte pour que AC2 tienne.
 - **Réouverture (s37) :** un incident « Clôturé » peut être rouvert jusqu'à J+15 après « Résolu », donc pendant que l'artisan y a encore accès. Rouvert vers « Assigné », il rend l'incident actif pour l'artisan ; le délai de 30 jours repart de la clôture suivante (AC3).
-
----
-
-# Lot 4 — Gouverner et piloter
 
 ## Story s39-council-members — Désigner le conseil syndical
 Source: docs/prd.md
@@ -1277,7 +1310,7 @@ Source: docs/prd.md
 - [ ] AC5 — Les photos qu'il a déposées sur des incidents de parties communes sont supprimées.
 
 ### Dependencies
-s29.
+s06.
 
 ### Agentic notes
 - **Contrainte RGPD du PRD.**
@@ -1285,11 +1318,7 @@ s29.
   - AC3 à AC5 (supprimer le privatif, anonymiser le commun) ;
   - la demande est faite par le résident lui-même, alors que le PRD dit seulement « suppression sur demande ».
 - **Piège :** les journaux d'audit, qui ont leur propre obligation de conservation. À trancher en research.
-- Le numéro de mobile saisi en s55 fait partie des données effacées.
-
----
-
-# Lot 5 — Intelligence et ouverture
+- **Dépendance revue le 2026-12-04** (audit du lot initial) : la dépendance à s29 n'avait pas de raison. Il faut des commentaires (s06) pour AC4. Les données ajoutées par des stories livrées après celle-ci (numéro de mobile de s55, abonnements de s27, fusions de s29) entrent dans l'effacement par ces stories-là.
 
 ## Story s49-agency-dashboard — Tableau de bord du cabinet
 Source: docs/prd.md

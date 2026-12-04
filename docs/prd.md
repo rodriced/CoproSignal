@@ -64,7 +64,8 @@ La boucle centrale est « Signaler et suivre » : un résident signale, le gesti
 | Invitation d'un résident par le gestionnaire ; code d'immeuble régénérable | 2 | Invitation par email, renouvellement du code |
 | Paramètres du cabinet, dont le seuil de validation des devis de chaque résidence | 2 | Formulaire de configuration |
 | File du gestionnaire complète : tri par urgence et ancienneté, filtres par immeuble et par catégorie | 2 | Tri et filtres supplémentaires |
-| Double authentification obligatoire pour gestionnaires et admins | 3 | Second facteur à l'inscription et à la connexion |
+| Double authentification obligatoire pour gestionnaires, admins et super-admin, avec réinitialisation journalisée d'un second facteur perdu | 3 | Second facteur à l'inscription et à la connexion |
+| Mot de passe oublié : réinitialisation par un lien envoyé par email (décision du 2026-12-04) | 3 | Jeton à usage unique et à durée limitée, sessions fermées |
 | Création d'un cabinet par le super-admin | 2 | CRUD réservé à la plateforme |
 | Référencement des artisans (métiers, zone d'intervention) | 2 | Formulaire et invitation |
 | Cycle de vie complet (11 statuts) : assignation, acceptation ou refus motivé, relance à 48 h ; l'artisan perd l'accès à l'incident 30 jours après sa clôture | 4 | Machine à états complète, travail asynchrone, accès limité dans le temps |
@@ -115,7 +116,7 @@ Par rapport à la situation actuelle (email, téléphone, relances à la main) :
 - **Sécurité :**
   - isolation entre cabinets dès la première story livrée, même avec un seul cabinet ;
   - aucun fichier servi par une URL publique ;
-  - double authentification pour les gestionnaires et les admins ;
+  - double authentification pour les gestionnaires, les admins et le super-admin ;
   - journalisation des actions sensibles (validation de devis, accès support, changement de rôle).
 - **MCP :** l'agent agit au nom d'un utilisateur authentifié, avec exactement ses droits. Le contenu écrit par les résidents (descriptions, commentaires) est non fiable : les actions sensibles restent explicites et tracées.
 - **Réglementation :** RGPD. Les photos peuvent montrer des personnes ou l'intérieur d'un logement ; il faut une durée de conservation et la suppression sur demande.
