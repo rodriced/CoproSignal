@@ -5,7 +5,7 @@
 
 Source de toutes les stories : `docs/prd.md` (découpage initial). Référence vivante : `docs/brief.md`. Ses critères d'acceptation s'appliquent sauf mention contraire.
 
-Les stories sont ordonnées par dépendance. Leur regroupement en lots de livraison relève de `docs/lots.md`, pas de ce fichier. Les ids s54 et s55, ajoutés après la première relecture, sont placés à leur rang de dépendance (s54 après s09, s55 après s48 depuis la revue du 2026-12-04) : un id ne se renumérote pas. De même, les ids s56, s59 et s60 viennent du recalibrage des notes du 2026-12-03, qui a découpé les stories notées 5 : s59 suit s44, s60 suit s62. s56, retirée le 2026-12-04 (ses transitions sont passées en s05 et s16, ce qui supprime la reprise des données), n'est pas réutilisée. s62, ajoutée par le découpage de s52 le 2026-12-03, suit s52. L'id s57 n'a jamais été attribué (le découpage prévu a été fusionné dans s56) et s58, retirée du périmètre le 2026-12-03 après relecture, n'est pas réutilisé. s61, ajoutée après cette même relecture, suit s15. s63 et s64 viennent de l'audit du lot initial du 2026-12-04 : s63 (email de changement de statut, séparé de s28) suit s61, s64 (mot de passe oublié) suit s08.
+Les stories sont ordonnées par dépendance. Leur regroupement en lots de livraison relève de `docs/lots.md`, pas de ce fichier. Les ids s54 et s55, ajoutés après la première relecture, sont placés à leur rang de dépendance (s54 après s09, s55 après s48 depuis la revue du 2026-12-04) : un id ne se renumérote pas. De même, les ids s56, s59 et s60 viennent du recalibrage des notes du 2026-12-03, qui a découpé les stories notées 5 : s59 suit s44, s60 suit s62. s56, retirée le 2026-12-04 (ses transitions sont passées en s05 et s16, ce qui supprime la reprise des données), n'est pas réutilisée. s62, ajoutée par le découpage de s52 le 2026-12-03, suit s52. L'id s57 n'a jamais été attribué (le découpage prévu a été fusionné dans s56) et s58, retirée du périmètre le 2026-12-03 après relecture, n'est pas réutilisé. s61, ajoutée après cette même relecture, suit s15. s63 et s64 viennent de l'audit du lot initial du 2026-12-04 : s63 (email de changement de statut, séparé de s28) suit s61, s64 (mot de passe oublié) suit s08. s65 (suppression du compte d'un artisan ou d'un membre du personnel), ajoutée à la revue du même jour, suit s48.
 
 ## Story s01-resident-signup — Inscription avec le code de l'immeuble
 Source: docs/prd.md
@@ -615,7 +615,7 @@ s19.
 
 ### Agentic notes
 - **Brief :** US-18 et US-15 (la relance à 48 h).
-- **AC4 est le premier traitement asynchrone et planifié du produit.** Le mécanisme de tâches planifiées est un choix de `/ztp-architect`. Le test doit maîtriser le temps (horloge simulée), sans attendre 48 h.
+- **AC4 est le premier traitement planifié du produit** (l'envoi asynchrone existe depuis s63). Le mécanisme de tâches planifiées est un choix de `/ztp-architect`. Le test doit maîtriser le temps (horloge simulée), sans attendre 48 h.
 - **Notification du gestionnaire :** US-18 dit « notifié en temps réel ». Ici, le refus est visible dans la file et sur le détail de l'incident ; le temps réel arrive en s33.
 - **Retour en arrière :** après un refus, l'assignation de l'artisan ne doit pas lui laisser un accès résiduel à l'incident.
 
@@ -816,8 +816,8 @@ Source: docs/prd.md
 - [ ] AC2 — Les abonnés et les pièces jointes de l'incident fusionné sont rattachés à l'incident cible, et son auteur, ou son résident désigné (s61), en devient abonné.
 - [ ] AC3 — L'auteur du doublon, ou son résident désigné (s61), est notifié par email.
 - [ ] AC4 — Fusionner deux incidents de résidences différentes, ou un incident qui n'est plus « Signalé », est refusé.
-- [ ] AC6 — Un incident « Fusionné » n'est plus proposé comme doublon avant un signalement (s27).
 - [ ] AC5 — Ouvrir un incident fusionné redirige vers l'incident cible, si l'utilisateur a le droit de le voir.
+- [ ] AC6 — Un incident « Fusionné » n'est plus proposé comme doublon avant un signalement (s27).
 
 ### Dependencies
 s28.
@@ -902,8 +902,8 @@ Source: docs/prd.md
 2
 
 ### Acceptance criteria
-- [ ] AC1 — Un nouvel incident de mon portefeuille apparaît dans ma file ouverte sans rechargement.
-- [ ] AC2 — Un changement de statut, dont le refus d'un artisan, se reflète dans ma file sans rechargement.
+- [ ] AC1 — Un nouvel incident de mon portefeuille apparaît dans ma file ouverte sans rechargement, en moins de 3 s.
+- [ ] AC2 — Un changement de statut, dont le refus d'un artisan, se reflète dans ma file sans rechargement, en moins de 3 s.
 - [ ] AC3 — Un incident hors de mon portefeuille n'apparaît jamais dans ma file, même après une mise à jour automatique.
 
 ### Dependencies
@@ -922,7 +922,7 @@ Source: docs/prd.md
 2
 
 ### Acceptance criteria
-- [ ] AC1 — Un nouveau commentaire public apparaît sur la page de détail ouverte sans rechargement.
+- [ ] AC1 — Un nouveau commentaire public apparaît sur la page de détail ouverte sans rechargement, en moins de 3 s.
 - [ ] AC2 — Un commentaire interne n'est jamais renvoyé à un résident par la mise à jour automatique.
 
 ### Dependencies
@@ -1202,11 +1202,11 @@ Source: docs/prd.md
 1
 
 ### Acceptance criteria
-- [ ] AC1 — L'admin attribue une note de 1 à 5 à un artisan, pour un incident qu'il a traité.
+- [ ] AC1 — L'admin attribue une note de 1 à 5 à un artisan, pour un incident sur lequel cet artisan a déposé son rapport d'intervention (passé « Travaux faits », s24).
 - [ ] AC2 — La note n'est visible que par le personnel du cabinet, jamais par l'artisan ni par un autre cabinet.
 
 ### Dependencies
-s44.
+s24, s44.
 
 ### Agentic notes
 - Brief : US-29.
@@ -1279,12 +1279,40 @@ s06, s27, s36, s39, s61.
 
 ### Agentic notes
 - **Contrainte RGPD du PRD.**
-- **Manque connu, tracé le 2026-12-04 :** le PRD demande la « suppression sur demande » sans la limiter aux résidents. Cette story ne couvre que les résidents. La suppression pour un artisan ou un membre du personnel n'a pas encore de story : à décider avant d'ouvrir le pilote, par `/ztp-intent` ou par une story ajoutée au découpage.
+- **Périmètre :** cette story couvre les résidents. La suppression pour un artisan ou un membre du personnel est en s65 (décision humaine du 2026-12-04).
 - **Décisions de l'agent, à confirmer en research :**
   - AC3 à AC5 (supprimer le privatif, anonymiser le commun) ;
   - la demande est faite par le résident lui-même, alors que le PRD dit seulement « suppression sur demande ».
 - **Piège :** les journaux d'audit, qui ont leur propre obligation de conservation. À trancher en research.
 - **Dépendances revues le 2026-12-04** (audit du lot initial, puis revue du découpage) : la dépendance à s29 n'avait pas de raison. s06 (commentaires, AC4), s27, s39 et s61 (liens retirés par AC6) sont nécessaires. Le numéro de mobile de s55, livrée après, est effacé par s55 AC7.
+
+## Story s65-staff-contractor-erasure — Suppression du compte d'un artisan ou d'un membre du personnel
+Source: docs/prd.md
+
+**As a** artisan, gestionnaire ou admin du cabinet **I want** demander la suppression de mon compte et de mes données personnelles **so that** mon droit à l'effacement soit respecté, comme celui des résidents.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Un artisan, un gestionnaire ou un admin demande la suppression de son compte depuis son profil, avec une confirmation.
+- [ ] AC2 — Après suppression, il ne peut plus se connecter, et ses données personnelles (email, téléphone, second facteur, appareils push) sont effacées.
+- [ ] AC3 — Ses devis, rapports, factures, commentaires et actions journalisées restent dans les incidents, attribués à un auteur anonymisé (« Artisan supprimé », « Gestionnaire supprimé »).
+- [ ] AC4 — La suppression est refusée pour le dernier gestionnaire d'une résidence ou le dernier admin d'un cabinet, tant qu'il n'est pas remplacé.
+- [ ] AC5 — La suppression d'un artisan qui a une mission non clôturée est refusée, avec la liste de ces missions.
+- [ ] AC6 — Un artisan rattaché à plusieurs cabinets (s44) est supprimé de tous ; chaque cabinet garde ses devis et rapports, anonymisés.
+
+### Dependencies
+s24, s44, s48.
+
+### Agentic notes
+- **Décision humaine du 2026-12-04** (revue du découpage) : le RGPD s'applique à toute personne physique ; la « suppression sur demande » du PRD ne se limite pas aux résidents.
+- **Risque (complexité 4).** Le compte artisan traverse plusieurs cabinets (s44), et ses documents ont une valeur métier pour chacun : il faut effacer la personne sans perdre les devis, rapports et factures.
+- Réutilise le mécanisme d'effacement et d'anonymisation de s48, sans le recopier.
+- **À trancher en research :**
+  - la raison sociale d'un artisan est une donnée de l'entreprise, pas de la personne : la garder ou non sur les documents ;
+  - la durée de conservation légale des devis et factures, et celle des journaux d'audit, qui ont leurs propres obligations (même piège que s48).
+- Le compte super-admin n'est pas concerné : sa suppression est une procédure d'exploitation (`docs/deployment.md`).
 
 ## Story s55-sms-notifications — Notifications SMS pour les urgences
 Source: docs/prd.md
