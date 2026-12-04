@@ -211,6 +211,7 @@ s04.
 ### Agentic notes
 - Le type de second facteur (TOTP par application d'authentification, probablement) est à trancher en research. Il doit être gratuit et sans service externe payant (contrainte de budget).
 - Les comptes du seed doivent pouvoir s'enrôler pour la démonstration.
+- **Super-admin :** cette story ajoute au seed de démonstration un compte super-admin (s08 s'en sert ensuite), et lui donne l'écran qui liste les admins de cabinet pour AC6. Cet écran ne montre que les comptes, jamais de donnée métier (s08 AC7).
 - **Cette story modifie le comportement de s01 :** pour un gestionnaire ou un admin, la connexion de s01 AC6 exige désormais aussi le second facteur. Le test de s01 AC6 sur le gestionnaire du seed est à adapter dans le plan de cette story, comme un changement de comportement voulu ; la partie résident de ce test reste inchangée (AC4).
 - Le seuil de 5 essais et la durée de 15 minutes sont des valeurs proposées par l'agent, à confirmer à la validation du plan.
 - Codes de secours : non demandés par le PRD. À signaler en research, sans les ajouter d'office.
@@ -424,7 +425,7 @@ Source: docs/prd.md
 s12.
 
 ### Agentic notes
-- Brief : US-01 (« compte en attente jusqu'à validation du lot »). Cette story modifie le comportement de s01.
+- Brief : US-01 (« compte en attente jusqu'à validation du lot »). Cette story modifie le comportement de s01 et de s02 : un résident tout juste inscrit ne peut plus signaler ni voir la résidence avant validation. Les tests de s01 et s02 qui supposent un accès immédiat sont à adapter dans le plan de cette story, comme un changement de comportement voulu.
 - Les résidents inscrits avant cette story doivent être considérés comme validés. C'est une donnée existante à traiter.
 
 ## Story s15-invite-resident — Inviter un résident et régénérer le code d'immeuble
@@ -462,7 +463,7 @@ Source: docs/prd.md
 - [ ] AC1 — Le gestionnaire signale un incident (titre, description, catégorie, lieu, une photo facultative) dans une partie commune ou un lot d'une résidence de son portefeuille. L'admin du cabinet le peut dans toutes les résidences du cabinet.
 - [ ] AC2 — Un lieu hors du portefeuille du gestionnaire, ou d'un autre cabinet, est refusé côté serveur, même par une requête forgée hors de l'interface.
 - [ ] AC3 — Le gestionnaire peut désigner le résident pour le compte duquel il signale, parmi les résidents validés de la résidence. Pour un incident privatif, la désignation est obligatoire, et seuls les résidents de ce lot peuvent être désignés.
-- [ ] AC4 — Le résident désigné a sur l'incident la même visibilité que l'auteur, et l'incident apparaît dans ses « Mes incidents ». Les stories suivantes (s63, s37) le traitent aussi comme l'auteur.
+- [ ] AC4 — Le résident désigné a sur l'incident la même visibilité que l'auteur, et l'incident apparaît dans ses « Mes incidents ».
 - [ ] AC5 — L'incident indique qu'il a été saisi par le gestionnaire, et pour le compte de qui.
 - [ ] AC6 — Un résident ne peut pas signaler pour le compte d'un autre.
 
@@ -470,6 +471,7 @@ Source: docs/prd.md
 s04, s14.
 
 ### Agentic notes
+- **Pour les stories suivantes :** partout où une story parle de « l'auteur » d'un incident (notifications, confirmation, fusion, créneau, SMS), le résident désigné est traité comme l'auteur. s63, s29, s37, s42 et s55 le disent explicitement.
 - **Risque (complexité 4).** C'est une nouvelle ligne de visibilité : le résident désigné obtient les droits de l'auteur. Elle doit passer par la règle unique de s03, pas par un cas particulier.
 - **Source :** la matrice du brief (« Signaler dans une partie commune » et « Signaler dans une partie privative » : gestionnaire Portefeuille, admin Oui). Ajoutée le 2026-12-03 après relecture du découpage, par décision humaine.
 - **Hypothèse du PRD :** pendant le pilote, le gestionnaire tient un registre des signalements reçus hors outil. Cette story permet de les saisir dans l'outil, ce qui sert le signal « 70 % des signalements passent par CoproSignal ». Pour la mesure, il faut distinguer un signalement saisi par le personnel d'un signalement fait par un résident (AC5).
@@ -520,6 +522,7 @@ s05, s12.
 
 ### Agentic notes
 - **Découpage revu le 2026-12-04 :** les transitions du cycle de vie sont en s05 depuis le retrait de s56. Cette story ajoute la qualification au passage « Qualifié ». Sa valeur propre : la priorité existe, ce qui permet le tri de s17 et les échéances de s41.
+- **Cette story modifie le comportement de s05 :** la prise en charge Signalé → Qualifié exige désormais la qualification. Le test de s05 AC1 sur cette transition est à adapter dans le plan de cette story, comme un changement de comportement voulu.
 - AC3 couvre les incidents pris en charge entre s05 et cette story : leurs champs de qualification sont vides, pas faux. Aucune reprise de données.
 - Les valeurs de priorité ne sont pas dans le brief. Les délais de US-17 (24 h, 72 h, 15 jours) suggèrent trois niveaux ; à confirmer en research.
 - La catégorie choisie par le résident (s02) peut être corrigée ici.
@@ -766,7 +769,7 @@ Source: docs/prd.md
 - [ ] AC2 — Aucun incident privatif n'est jamais proposé.
 - [ ] AC3 — « Moi aussi » abonne le résident au suivi de l'incident sans créer de nouveau signalement.
 - [ ] AC4 — Un incident suivi apparaît dans « Mes incidents » du résident abonné.
-- [ ] AC5 — Un incident clôturé, fusionné ou hors périmètre n'est pas proposé.
+- [ ] AC5 — Un incident clôturé ou hors périmètre n'est pas proposé.
 - [ ] AC6 — Un abonné « Moi aussi » a la même visibilité que l'auteur sur l'incident : détail, photos et commentaires publics, même s'il habite un autre immeuble.
 
 ### Dependencies
@@ -810,9 +813,10 @@ Source: docs/prd.md
 
 ### Acceptance criteria
 - [ ] AC1 — Le gestionnaire du portefeuille ou l'admin du cabinet fusionne un incident « Signalé » dans un autre incident de la même résidence. Le premier passe « Fusionné » et pointe vers le second.
-- [ ] AC2 — Les abonnés et les pièces jointes de l'incident fusionné sont rattachés à l'incident cible, et son auteur en devient abonné.
-- [ ] AC3 — L'auteur du doublon est notifié par email.
+- [ ] AC2 — Les abonnés et les pièces jointes de l'incident fusionné sont rattachés à l'incident cible, et son auteur, ou son résident désigné (s61), en devient abonné.
+- [ ] AC3 — L'auteur du doublon, ou son résident désigné (s61), est notifié par email.
 - [ ] AC4 — Fusionner deux incidents de résidences différentes, ou un incident qui n'est plus « Signalé », est refusé.
+- [ ] AC6 — Un incident « Fusionné » n'est plus proposé comme doublon avant un signalement (s27).
 - [ ] AC5 — Ouvrir un incident fusionné redirige vers l'incident cible, si l'utilisateur a le droit de le voir.
 
 ### Dependencies
@@ -1055,7 +1059,7 @@ Source: docs/prd.md
 3
 
 ### Acceptance criteria
-- [ ] AC1 — Un devis au-dessus du seuil de la résidence fait passer l'incident « Avis du conseil » au lieu de permettre sa validation directe.
+- [ ] AC1 — Un devis au-dessus du seuil de la résidence fait passer l'incident « Avis du conseil » au lieu de permettre sa validation directe. Pour une résidence sans membre du conseil, le devis suit la validation de s23, sans passer par « Avis du conseil ».
 - [ ] AC2 — Chaque membre du conseil donne un avis favorable ou défavorable, avec un commentaire, une seule fois par devis.
 - [ ] AC3 — Le délai de 5 jours court depuis le passage « Avis du conseil ». La décision du gestionnaire n'est possible qu'une fois tous les membres exprimés, ou à la fin du délai.
 - [ ] AC4 — Majorité favorable des avis rendus : le gestionnaire peut valider le devis, et l'incident passe « Devis validé ».
@@ -1070,6 +1074,7 @@ s39, s23.
 ### Agentic notes
 - **Brief :** US-26. Cette story ajoute à s23 l'étape « Avis du conseil » du diagramme.
 - **Décision humaine du 2026-12-04** (revue du découpage) : en cas d'égalité ou sans avis à la fin du délai, le gestionnaire tranche (AC6). Un avis majoritairement défavorable n'autorise que le refus (AC5), ce qui applique au cas « Avis du conseil » l'écart du PRD « un devis refusé ramène l'incident à Assigné ».
+- Le cas d'une résidence sans conseil (AC1) est une décision de l'agent, à confirmer à la validation du plan.
 - Le point de départ du délai (AC3) est une décision de l'agent, à confirmer à la validation du plan.
 - Aucune tâche planifiée : la fin du délai se constate quand le gestionnaire agit. Les tests utilisent une horloge simulée.
 
@@ -1107,7 +1112,7 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — L'artisan assigné saisit un créneau (date, heure de début et de fin) sur un incident dont le devis est validé.
 - [ ] AC2 — Le créneau est visible sur la page de détail par ceux qui voient l'incident.
-- [ ] AC3 — L'auteur et les abonnés sont notifiés selon leurs préférences.
+- [ ] AC3 — L'auteur, le résident désigné (s61) et les abonnés sont notifiés selon leurs préférences.
 - [ ] AC4 — L'artisan reçoit un fichier .ics valide pour son agenda.
 - [ ] AC5 — Un créneau dont la fin précède le début, ou qui est dans le passé, est refusé.
 
@@ -1267,14 +1272,14 @@ Source: docs/prd.md
 - [ ] AC3 — Ses incidents privatifs et leurs fichiers sont supprimés.
 - [ ] AC4 — Ses incidents et commentaires dans les parties communes restent visibles, anonymisés.
 - [ ] AC5 — Les photos qu'il a déposées sur des incidents de parties communes sont supprimées.
-- [ ] AC6 — Ses abonnements « Moi aussi » (s27), y compris ceux hérités d'une fusion (s29), ses désignations comme résident pour le compte duquel un incident a été saisi (s61) et son appartenance au conseil syndical (s39) sont retirés.
+- [ ] AC6 — Ses abonnements « Moi aussi » (s27), y compris ceux hérités d'une fusion (s29), ses désignations comme résident pour le compte duquel un incident a été saisi (s61), son appartenance au conseil syndical (s39) et ses appareils enregistrés pour le push (s36) sont retirés.
 
 ### Dependencies
-s06, s27, s39, s61.
+s06, s27, s36, s39, s61.
 
 ### Agentic notes
 - **Contrainte RGPD du PRD.**
-- **Périmètre :** cette story couvre les résidents. La suppression sur demande pour un artisan ou un membre du personnel relève de la même exigence du PRD ; elle n'est pas couverte ici et doit être signalée en research, sans être ajoutée d'office.
+- **Manque connu, tracé le 2026-12-04 :** le PRD demande la « suppression sur demande » sans la limiter aux résidents. Cette story ne couvre que les résidents. La suppression pour un artisan ou un membre du personnel n'a pas encore de story : à décider avant d'ouvrir le pilote, par `/ztp-intent` ou par une story ajoutée au découpage.
 - **Décisions de l'agent, à confirmer en research :**
   - AC3 à AC5 (supprimer le privatif, anonymiser le commun) ;
   - la demande est faite par le résident lui-même, alors que le PRD dit seulement « suppression sur demande ».
@@ -1292,7 +1297,7 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — Le résident saisit et modifie son numéro de mobile dans son profil ; un numéro mal formé est refusé.
 - [ ] AC2 — Les préférences (s35) proposent le canal SMS pour les seuls événements d'urgence ; il est désactivé par défaut.
-- [ ] AC3 — Quand un incident urgent (s31) change de statut, son auteur et ses abonnés qui ont activé le SMS pour cet événement reçoivent un SMS.
+- [ ] AC3 — Quand un incident urgent (s31) change de statut, son auteur, son résident désigné (s61) et ses abonnés qui ont activé le SMS pour cet événement reçoivent un SMS.
 - [ ] AC4 — Un destinataire sans numéro de mobile ne reçoit pas de SMS, et l'envoi aux autres se poursuit sans erreur.
 - [ ] AC5 — Le SMS ne contient que le titre de l'incident, son lieu et son nouveau statut, jamais de commentaire interne ni de donnée privative d'un autre résident.
 - [ ] AC6 — L'envoi est asynchrone. Un échec ne bloque jamais le changement de statut.
@@ -1346,14 +1351,17 @@ Source: docs/prd.md
 - [ ] AC5 — Un commentaire interne n'est jamais renvoyé à un résident via MCP.
 - [ ] AC6 — Le contenu saisi par les utilisateurs (titres, descriptions, commentaires) est renvoyé dans des champs de données distincts, jamais intégré au texte de description de l'outil ni à un message d'instruction.
 - [ ] AC7 — L'accès MCP d'un utilisateur peut être révoqué ; il est alors refusé.
+- [ ] AC8 — Autoriser un client MCP pour un gestionnaire, un admin ou le super-admin exige son second facteur, comme toute connexion de ces comptes (s07).
+- [ ] AC9 — Un artisan rattaché à plusieurs cabinets (s44) agit via MCP dans un seul cabinet à la fois, choisi comme dans l'application ; il n'y voit que les missions de ce cabinet.
 
 ### Dependencies
-s21, s27, s39.
+s21, s27, s39, s44.
 
 ### Agentic notes
 - **Risque (complexité 4).** C'est un nouveau canal d'accès. Le PRD exige que les règles de visibilité soient vérifiées aussi via MCP (critère de succès).
 - **Architecture :** les outils réutilisent la même couche d'autorisation que l'API. Ils ne doivent pas la recopier.
 - **Authentification d'un serveur MCP distant :** la spécification s'appuie sur OAuth. Son état exact est à vérifier dans `/ztp-architect`.
+- **AC8 et AC9, ajoutés le 2026-12-04** (revue du découpage) : le canal MCP ne doit contourner ni la double authentification ni le choix du cabinet de l'artisan.
 - **AC6 :** les descriptions sont du contenu non fiable qui entre dans le contexte d'un agent (contrainte MCP du PRD).
 
 ## Story s51-mcp-manager-tools — Serveur MCP : outils du gestionnaire
@@ -1368,7 +1376,7 @@ Source: docs/prd.md
 - [ ] AC1 — Les outils d'écriture (qualifier, changer un statut, assigner un artisan, commenter) appliquent les mêmes règles que l'application : mêmes transitions, mêmes droits, même portefeuille.
 - [ ] AC2 — Un résident n'a accès à aucun outil d'écriture du gestionnaire.
 - [ ] AC3 — Chaque action d'écriture via MCP est journalisée avec son auteur et le canal MCP.
-- [ ] AC4 — La validation de devis, la fusion et la clôture hors périmètre ne sont pas exposées via MCP.
+- [ ] AC4 — La validation de devis, la fusion et les deux transitions du hors périmètre (Qualifié → Hors périmètre, Hors périmètre → Clôturé) ne sont pas exposées via MCP.
 
 ### Dependencies
 s50.
