@@ -812,10 +812,10 @@ Source: docs/prd.md
 3
 
 ### Acceptance criteria
-- [ ] AC1 — Le gestionnaire du portefeuille ou l'admin du cabinet fusionne un incident « Signalé » dans un autre incident de la même résidence. Le premier passe « Fusionné » et pointe vers le second.
+- [ ] AC1 — Le gestionnaire du portefeuille ou l'admin du cabinet fusionne un incident « Signalé » dans un autre incident ouvert du même lieu de partie commune. Le premier passe « Fusionné » et pointe vers le second.
 - [ ] AC2 — Les abonnés et les pièces jointes de l'incident fusionné sont rattachés à l'incident cible, et son auteur, ou son résident désigné (s61), en devient abonné.
 - [ ] AC3 — L'auteur du doublon, ou son résident désigné (s61), est notifié par email.
-- [ ] AC4 — Fusionner deux incidents de résidences différentes, ou un incident qui n'est plus « Signalé », est refusé.
+- [ ] AC4 — La fusion est refusée, côté serveur et même par une requête forgée, si les deux incidents n'ont pas le même lieu de partie commune, si l'un des deux est privatif, ou si l'incident fusionné n'est plus « Signalé ».
 - [ ] AC5 — Ouvrir un incident fusionné redirige vers l'incident cible, si l'utilisateur a le droit de le voir.
 - [ ] AC6 — Un incident « Fusionné » n'est plus proposé comme doublon avant un signalement (s27).
 
@@ -824,7 +824,8 @@ s28.
 
 ### Agentic notes
 - **Brief :** US-14. Le diagramme n'autorise la fusion que depuis « Signalé ».
-- **Piège de visibilité :** l'auteur d'un doublon privatif fusionné dans un incident de partie commune ne doit pas obtenir plus de droits que les règles de s03 et s27 ne lui en donnent.
+- **Règle de visibilité (revue du 2026-12-04) :** n'avoir que des incidents du même lieu commun garantit que la cible est vue exactement par les mêmes personnes que le doublon. Les abonnés et les pièces jointes transférés par AC2 ne sont donc montrés à personne de nouveau, et aucun incident privatif n'entre dans une fusion. Un doublon privatif se traite par résolution ou hors périmètre, avec un commentaire.
+- « Ouvert » : ni Résolu, ni Clôturé, ni Fusionné, ni Hors périmètre, comme pour la proposition de doublons de s27 AC5. Décision de l'agent, à confirmer à la validation du plan.
 
 ## Story s30-on-call-setup — Astreinte et numéro d'urgence
 Source: docs/prd.md
