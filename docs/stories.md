@@ -5,7 +5,7 @@
 
 Source de toutes les stories : `docs/prd.md` (découpage initial). Référence vivante : `docs/brief.md`. Ses critères d'acceptation s'appliquent sauf mention contraire.
 
-Les stories sont ordonnées par dépendance. Leur regroupement en lots de livraison relève de `docs/lots.md`, pas de ce fichier. Les ids s54 et s55, ajoutés après la première relecture, sont placés à leur rang de dépendance (s54 après s09, s55 après s48 depuis la revue du 2026-12-04) : un id ne se renumérote pas. De même, les ids s56, s59 et s60 viennent du recalibrage des notes du 2026-12-03, qui a découpé les stories notées 5 : s56 suit s16, s59 suit s44, s60 suit s62. s62, ajoutée par le découpage de s52 le 2026-12-03, suit s52. L'id s57 n'a jamais été attribué (le découpage prévu a été fusionné dans s56) et s58, retirée du périmètre le 2026-12-03 après relecture, n'est pas réutilisé. s61, ajoutée après cette même relecture, suit s15. s63 et s64 viennent de l'audit du lot initial du 2026-12-04 : s63 (email de changement de statut, séparé de s28) suit s61, s64 (mot de passe oublié) suit s08.
+Les stories sont ordonnées par dépendance. Leur regroupement en lots de livraison relève de `docs/lots.md`, pas de ce fichier. Les ids s54 et s55, ajoutés après la première relecture, sont placés à leur rang de dépendance (s54 après s09, s55 après s48 depuis la revue du 2026-12-04) : un id ne se renumérote pas. De même, les ids s56, s59 et s60 viennent du recalibrage des notes du 2026-12-03, qui a découpé les stories notées 5 : s59 suit s44, s60 suit s62. s56, retirée le 2026-12-04 (ses transitions sont passées en s05 et s16, ce qui supprime la reprise des données), n'est pas réutilisée. s62, ajoutée par le découpage de s52 le 2026-12-03, suit s52. L'id s57 n'a jamais été attribué (le découpage prévu a été fusionné dans s56) et s58, retirée du périmètre le 2026-12-03 après relecture, n'est pas réutilisé. s61, ajoutée après cette même relecture, suit s15. s63 et s64 viennent de l'audit du lot initial du 2026-12-04 : s63 (email de changement de statut, séparé de s28) suit s61, s64 (mot de passe oublié) suit s08.
 
 ## Story s01-resident-signup — Inscription avec le code de l'immeuble
 Source: docs/prd.md
@@ -119,15 +119,15 @@ s03.
 ## Story s05-update-incident-status — Faire avancer un incident et suivre sa frise
 Source: docs/prd.md
 
-**As a** gestionnaire **I want** passer un incident « En cours », « Résolu » ou « Rejeté » avec un commentaire **so that** le résident sache où il en est.
+**As a** gestionnaire **I want** prendre en charge un incident, le résoudre ou le déclarer hors périmètre, avec un commentaire **so that** le résident sache où il en est.
 
 ### Complexity
 3
 
 ### Acceptance criteria
-- [ ] AC1 — Les transitions autorisées sont exactement : Signalé → En cours, Signalé → Rejeté, En cours → Résolu, En cours → Rejeté. Toute autre transition est refusée.
+- [ ] AC1 — Les statuts sont ceux du cycle de vie du brief. Les transitions ouvertes par cette story sont exactement : Signalé → Qualifié (prise en charge), Qualifié → Résolu (résolution sans intervention), Qualifié → Hors périmètre (motif « hors périmètre du syndic »), Hors périmètre → Clôturé. Toute autre transition est refusée tant que la story qui l'ouvre n'est pas livrée.
 - [ ] AC2 — Un changement de statut sans commentaire est refusé.
-- [ ] AC3 — Seul un gestionnaire du portefeuille de l'incident peut changer son statut. Un résident, ou un gestionnaire hors portefeuille, est refusé.
+- [ ] AC3 — Seul un gestionnaire du portefeuille de l'incident ou l'admin du cabinet peut changer son statut. Un résident, ou un gestionnaire hors portefeuille, est refusé.
 - [ ] AC4 — Chaque changement de statut est enregistré avec l'ancien statut, le nouveau, son auteur, sa date et son commentaire.
 - [ ] AC5 — La page de détail affiche la frise des statuts, avec leurs dates et leurs commentaires, à toute personne qui voit l'incident.
 - [ ] AC6 — Après un changement de statut, le résident voit le nouveau statut au rechargement de la page.
@@ -136,10 +136,35 @@ Source: docs/prd.md
 s04.
 
 ### Agentic notes
-- **Machine à états explicite**, transitions autorisées par rôle (point d'attention du brief).
-- **Statuts provisoires :** les statuts de cette story (Signalé, En cours, Résolu, Rejeté) sont un sous-ensemble provisoire. s56 les remplace par le cycle de vie complet du brief (`docs/brief-diagrams/cycle-de-vie-incident.png`). Il faut modéliser de façon à ce que ce remplacement reste une évolution, pas une réécriture.
-- « Rejeté » correspond au motif « hors périmètre du syndic » (US-13).
-- Scénario : parking « En cours » avec le commentaire « Électricien prévu jeudi », fuite privative « Rejeté », puis parking « Résolu ».
+- **Décision humaine du 2026-12-04** (revue du découpage) : cette story utilise d'emblée les statuts définitifs du brief, au lieu de statuts provisoires (Signalé, En cours, Résolu, Rejeté) remplacés plus tard. Il n'y a donc jamais de reprise de données de statut. L'ancienne s56 (cycle de vie complet, complexité 5) est retirée : ses transitions sont ici, et la qualification qui accompagne « Qualifié » est en s16.
+- **Machine à états explicite**, pilotée par la table ci-dessous : chaque story n'active que ses propres transitions, sans réécrire le modèle. Source : le diagramme du brief (`docs/brief-diagrams/cycle-de-vie-incident.png`) plus les écarts décidés les 2026-12-03 et 2026-12-04.
+
+  | De | Vers | Story |
+  |---|---|---|
+  | Signalé | Qualifié | s05 (prise en charge) ; s16 y ajoute la qualification |
+  | Signalé | Fusionné | s29 |
+  | Qualifié | Hors périmètre | s05 |
+  | Hors périmètre | Clôturé | s05 |
+  | Qualifié | Résolu | s05 — **écart au diagramme**, résolution sans intervention |
+  | Qualifié | Assigné | s19 |
+  | Assigné | Qualifié | s20, refus de l'artisan |
+  | Assigné | Devis déposé | s22 |
+  | Devis déposé | Devis validé | s23 |
+  | Devis déposé | Assigné | s23 — **écart au diagramme**, devis refusé |
+  | Devis déposé | Avis du conseil | s40 |
+  | Avis du conseil | Devis validé | s40 |
+  | Avis du conseil | Assigné | s40 — **écart au diagramme**, devis refusé (même écart que Devis déposé → Assigné) |
+  | Devis validé | Travaux faits | s24 |
+  | Travaux faits | Résolu | s24 |
+  | Résolu | Clôturé | s37 |
+  | Résolu | Assigné | s37, réouverture (vers Qualifié si aucun artisan n'était assigné) |
+  | Clôturé | Assigné | s37 — **écart au diagramme**, réouverture jusqu'à J+15 après « Résolu » (vers Qualifié si aucun artisan n'était assigné) |
+
+- **Affichage :** « Qualifié » remplace l'ancien « En cours ». Son libellé côté résident (par exemple « Pris en charge ») se tranche au design ; le statut stocké reste celui du brief.
+- **Hors périmètre** correspond au motif « hors périmètre du syndic » (US-13). Le brief le vise surtout pour le privatif ; la nature commune ou privative n'existe qu'avec s16, donc ici aucun filtre sur la nature.
+- Hors périmètre → Clôturé : immédiat ou par une action du gestionnaire ? Le diagramme ne le précise pas ; à trancher en research.
+- Sans Qualifié → Résolu, aucune résolution ne serait possible avant s24 : c'est ce qui garde la boucle signaler → traiter → suivre en état de marche.
+- Scénario : parking « Qualifié » avec le commentaire « Électricien prévu jeudi », fuite privative « Hors périmètre », puis parking « Résolu ».
 
 ## Story s06-public-comments — Commenter un incident
 Source: docs/prd.md
@@ -483,9 +508,9 @@ Source: docs/prd.md
 3
 
 ### Acceptance criteria
-- [ ] AC1 — Le gestionnaire qualifie un incident « Signalé » ou « En cours » en lui donnant une catégorie, une priorité et sa nature (commune ou privative). La qualification est enregistrée avec son auteur et sa date.
+- [ ] AC1 — La prise en charge d'un incident « Signalé » (s05) exige désormais une catégorie, une priorité et sa nature (commune ou privative). L'incident passe « Qualifié », et la qualification est enregistrée avec son auteur et sa date.
 - [ ] AC2 — Une qualification sans catégorie, sans priorité ou sans nature est refusée.
-- [ ] AC3 — Qualifier ne change pas le statut : les statuts et les transitions de s05 restent ceux en vigueur.
+- [ ] AC3 — Un incident déjà « Qualifié », y compris pris en charge avant cette story sans qualification, peut être qualifié ou requalifié sans changer de statut.
 - [ ] AC4 — Seul un gestionnaire du portefeuille ou l'admin du cabinet peut qualifier.
 - [ ] AC5 — La catégorie, la priorité et la nature apparaissent sur la page de détail et dans la file du gestionnaire.
 
@@ -493,58 +518,10 @@ Source: docs/prd.md
 s12.
 
 ### Agentic notes
-- **Découpage :** cette story ne fait que la qualification. Le passage au cycle de vie complet, avec la reprise des incidents aux statuts de s05, est en s56. Sa valeur propre : la priorité existe, ce qui permet le tri de s17.
+- **Découpage revu le 2026-12-04 :** les transitions du cycle de vie sont en s05 depuis le retrait de s56. Cette story ajoute la qualification au passage « Qualifié ». Sa valeur propre : la priorité existe, ce qui permet le tri de s17 et les échéances de s41.
+- AC3 couvre les incidents pris en charge entre s05 et cette story : leurs champs de qualification sont vides, pas faux. Aucune reprise de données.
 - Les valeurs de priorité ne sont pas dans le brief. Les délais de US-17 (24 h, 72 h, 15 jours) suggèrent trois niveaux ; à confirmer en research.
 - La catégorie choisie par le résident (s02) peut être corrigée ici.
-
-## Story s56-incident-lifecycle — Passer au cycle de vie complet
-Source: docs/prd.md
-
-**As a** gestionnaire **I want** que les incidents suivent le cycle de vie complet du brief **so that** chaque étape, de la qualification à la clôture, soit visible de tous.
-
-### Complexity
-5
-
-### Acceptance criteria
-- [ ] AC1 — Les statuts sont désormais ceux du cycle de vie du brief : Signalé, Qualifié, Assigné, Devis déposé, Avis du conseil, Devis validé, Travaux faits, Résolu, Clôturé, Fusionné, Hors périmètre. Toute transition absente de la table des transitions (notes ci-dessous) est refusée.
-- [ ] AC2 — Qualifier un incident « Signalé » (s16) le fait passer « Qualifié ».
-- [ ] AC3 — Un incident privatif « Qualifié » peut être passé « Hors périmètre » avec le motif « hors périmètre du syndic », puis « Clôturé ».
-- [ ] AC4 — Le gestionnaire passe un incident « Qualifié » à « Résolu » sans artisan ni devis, avec un commentaire obligatoire (résolution sans intervention).
-- [ ] AC5 — Les incidents existants aux statuts de s05 sont repris dans le nouveau cycle sans perte d'historique.
-- [ ] AC6 — Seul un gestionnaire du portefeuille ou l'admin du cabinet peut effectuer ces transitions.
-
-### Dependencies
-s16.
-
-### Agentic notes
-- **Complexité 5, maintenue par décision humaine du 2026-12-03 :** la reprise des données (AC5) ne se découpe pas davantage. Le découpage a isolé la migration dans cette seule story ; elle relève du parcours `full` et va dans un commit à part, qu'on peut annuler seul. Séparer la migration du changement de cycle donnerait deux morceaux sans valeur propre. Exception à la règle « un 5 se découpe » confirmée explicitement par le responsable produit le 2026-12-03, en connaissance de l'écart à la méthode.
-- **Hors périmètre reste ici**, et non dans une story à part : il remplace « Rejeté ». Sans lui, le gestionnaire ne pourrait plus rejeter un incident entre le ship de cette story et celui de la suivante.
-- **Table des transitions** (le diagramme du brief, `docs/brief-diagrams/cycle-de-vie-incident.png`, plus deux écarts décidés le 2026-12-03). Chaque story suivante n'active que les siennes :
-
-  | De | Vers | Story |
-  |---|---|---|
-  | Signalé | Qualifié | s56 (qualification de s16) |
-  | Signalé | Fusionné | s29 |
-  | Qualifié | Hors périmètre | s56 |
-  | Hors périmètre | Clôturé | s56 |
-  | Qualifié | Résolu | s56 — **écart au diagramme**, résolution sans intervention |
-  | Qualifié | Assigné | s19 |
-  | Assigné | Qualifié | s20, refus de l'artisan |
-  | Assigné | Devis déposé | s22 |
-  | Devis déposé | Devis validé | s23 |
-  | Devis déposé | Assigné | s23 — **écart au diagramme**, devis refusé |
-  | Devis déposé | Avis du conseil | s40 |
-  | Avis du conseil | Devis validé | s40 |
-  | Avis du conseil | Assigné | s40 — **écart au diagramme**, devis refusé (même écart que Devis déposé → Assigné) |
-  | Devis validé | Travaux faits | s24 |
-  | Travaux faits | Résolu | s24 |
-  | Résolu | Clôturé | s37 |
-  | Résolu | Assigné | s37, réouverture (vers Qualifié si aucun artisan n'était assigné) |
-  | Clôturé | Assigné | s37 — **écart au diagramme**, réouverture jusqu'à J+15 après « Résolu » (vers Qualifié si aucun artisan n'était assigné) |
-
-- Sans AC4, aucune résolution n'est possible entre le ship de s56 et celui de s24 : c'est ce qui garde la boucle signaler → traiter → suivre en état de marche.
-- **AC5, la reprise des données :** le mapping des statuts de s05 (Signalé, En cours, Rejeté, Résolu) vers le nouveau cycle est à proposer en research et à valider avec le plan. Un incident déjà qualifié en s16 a ce qu'il faut pour être « Qualifié » ; pour un incident « En cours » non qualifié, la règle reste à trancher.
-- Hors périmètre → Clôturé : immédiat ou par une action du gestionnaire ? Le diagramme ne le précise pas ; à trancher en research.
 
 ## Story s17-manager-queue-full — File complète du gestionnaire
 Source: docs/prd.md
@@ -606,7 +583,7 @@ Source: docs/prd.md
 - [ ] AC5 — Assigner un artisan désactivé ou d'un autre cabinet est refusé.
 
 ### Dependencies
-s56, s18.
+s16, s18.
 
 ### Agentic notes
 - **Risque (complexité 4).** La visibilité de l'artisan traverse les règles de lieu de s03 : il voit des lots privatifs, mais seulement ceux de ses missions.
@@ -792,7 +769,7 @@ Source: docs/prd.md
 - [ ] AC6 — Un abonné « Moi aussi » a la même visibilité que l'auteur sur l'incident : détail, photos et commentaires publics, même s'il habite un autre immeuble.
 
 ### Dependencies
-s03, s56.
+s03, s05.
 
 ### Agentic notes
 - **Risque (complexité 4).** Nouvelle règle de visibilité : l'aperçu des doublons et l'abonné « Moi aussi » ajoutent deux lignes au tableau « Qui le voit ».
@@ -1009,7 +986,7 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — L'auteur, ou le résident désigné (s61), d'un incident « Résolu » confirme la résolution, et l'incident passe « Clôturé ».
 - [ ] AC2 — Sans réponse 7 jours après « Résolu », l'incident passe « Clôturé » automatiquement.
-- [ ] AC3 — L'auteur, ou le résident désigné (s61), rouvre un incident dans les 15 jours qui suivent son passage « Résolu », avec un commentaire obligatoire, qu'il soit encore « Résolu » ou déjà « Clôturé » automatiquement (AC2). L'incident repasse « Assigné », ou « Qualifié » s'il avait été résolu sans artisan (s56 AC4).
+- [ ] AC3 — L'auteur, ou le résident désigné (s61), rouvre un incident dans les 15 jours qui suivent son passage « Résolu », avec un commentaire obligatoire, qu'il soit encore « Résolu » ou déjà « Clôturé » automatiquement (AC2). L'incident repasse « Assigné », ou « Qualifié » s'il avait été résolu sans artisan (s05).
 - [ ] AC4 — Au-delà de 15 jours après « Résolu », la réouverture est refusée.
 - [ ] AC5 — Un incident clôturé sans être passé « Résolu » (Hors périmètre) ne peut pas être rouvert.
 - [ ] AC6 — Seul l'auteur, le résident désigné (s61), un gestionnaire du portefeuille ou l'admin du cabinet peut confirmer ou rouvrir.
@@ -1019,7 +996,7 @@ s24, s28.
 
 ### Agentic notes
 - **Brief :** US-25 et le diagramme (rouvert → Assigné ; confirmé ou 7 jours → Clôturé).
-- **Décision humaine du 2026-12-03 (écart au diagramme du brief) :** la clôture automatique reste à J+7, et la réouverture reste possible jusqu'à J+15 après « Résolu », y compris depuis « Clôturé ». Cela ajoute les transitions Clôturé → Assigné et Clôturé → Qualifié (table de s56).
+- **Décision humaine du 2026-12-03 (écart au diagramme du brief) :** la clôture automatique reste à J+7, et la réouverture reste possible jusqu'à J+15 après « Résolu », y compris depuis « Clôturé ». Cela ajoute les transitions Clôturé → Assigné et Clôturé → Qualifié (table de s05).
 - AC6 suit la matrice du brief (« Confirmer la résolution ou rouvrir » : admin Oui).
 - Les échéances se testent avec une horloge simulée.
 
@@ -1110,7 +1087,7 @@ Source: docs/prd.md
 - [ ] AC4 — Sans incident en dépassement, aucun email n'est envoyé.
 
 ### Dependencies
-s56, s28.
+s16, s28.
 
 ### Agentic notes
 - Brief : US-17.
@@ -1155,7 +1132,7 @@ Source: docs/prd.md
 - [ ] AC5 — Pour un membre du conseil, l'historique et les exports ne contiennent pas les incidents privatifs des autres résidents.
 
 ### Dependencies
-s56, s39.
+s05, s39.
 
 ### Agentic notes
 - Brief : US-27 et la matrice (« Exporter l'historique »).

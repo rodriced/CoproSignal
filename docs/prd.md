@@ -57,7 +57,7 @@ La boucle centrale est « Signaler et suivre » : un résident signale, le gesti
 | Visibilité selon le lieu de l'incident (tableau « Qui le voit » du brief) et isolation entre cabinets | 4 | Plusieurs rôles, trois niveaux de lieu, multi-tenant ; c'est le cœur de la valeur et de l'AuthZ |
 | Suivi : « Mes incidents », « Incidents de ma résidence », page de détail avec frise des statuts | 2 | Lecture |
 | File du gestionnaire, filtrée par résidence et par statut | 2 | Liste limitée au portefeuille |
-| Qualification et statuts simples (Signalé → En cours → Résolu, ou Rejeté hors périmètre) avec commentaire obligatoire | 3 | Machine à états, transitions autorisées par rôle |
+| Qualification et premiers statuts du cycle de vie (Signalé → Qualifié → Résolu, ou Hors périmètre) avec commentaire obligatoire | 3 | Machine à états, transitions autorisées par rôle |
 | Commentaires publics et commentaires internes (gestionnaire et artisan) | 2 | Visibilité selon le rôle |
 | Administration : résidences, immeubles, lots, parties communes ; import CSV des lots ; adresse validée par l'API Adresse | 3 | Formulaires, import, un service externe |
 | Gestionnaires invités et portefeuille ; validation du lot du résident par le gestionnaire | 3 | Rôles et périmètres |
