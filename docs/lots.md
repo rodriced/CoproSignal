@@ -1,5 +1,5 @@
 ## Prérequis
-La fondation (/ztp-architect), chiffrée 10 j sans IA · 4 j avec IA dans docs/chiffrage.md.
+La fondation, posée au jalon 04.
 
 ## Lot initial
 s01-resident-signup, s02-report-incident, s03-incident-visibility, s04-manager-queue, s05-update-incident-status, s06-public-comments, s07-staff-two-factor, s08-create-agency, s09-manage-residences, s11-common-areas, s12-invite-managers, s14-validate-resident-unit, s61-staff-report-incident, s16-qualify-incident, s56-incident-lifecycle
