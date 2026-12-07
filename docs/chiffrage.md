@@ -90,5 +90,5 @@ Sans Fondation : 143 j sans IA · 55,25 j avec IA.
 
 - **s52-ai-text-suggestion (3)** : la suggestion par mots-clés est déterministe, sans service externe ni nouvel état ; elle ressemble plus à un 2 (formulaire et règle de correspondance). Le 3 ne se justifie que si le parcours de suggestion construit ici porte l'essentiel du travail réutilisé par s62.
 
-Prix client : 153 j sans IA · 59,25 j avec IA · TJM : <à compléter>
-Recalcul à l'aveugle (jours-homme sans IA) : <à faire dans une session neuve>
+Prix client : forfait 90 j · TJM : 500 € HT · soit 45 000 € HT
+Raison du forfait : on part de 59,25 j avec IA, qui ne comptent que le temps de l'agent. On ajoute 15,5 j pour ton temps de validation, soit 0,25 j par story : valider le plan et le design, lire la revue, fusionner la PR et lancer le déploiement. Ces 0,25 j sont une estimation à vérifier sur les premières stories. On ajoute enfin environ 20 % d'aléa pour les boucles de correction, les 17 stories notées 4 et les points encore ouverts du jalon 04. Le forfait représente environ 59 % du chiffre sans IA (153 j).
