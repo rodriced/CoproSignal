@@ -14,6 +14,7 @@ Option écartée : IdP auto-hébergé (Keycloak, Zitadel) : service lourd en plu
 
 ## Autorisation
 Choix : RBAC limité au cabinet pour les actions, conditions sur attributs et relations pour la visibilité, déclarées avec CASL dans la couche métier. Une même règle donne le contrôle d'une action (`can()`) et le filtre SQL des listes. À valider par un essai sur la règle la plus dure (partie commune d'immeuble : résidents de l'immeuble, auteur, abonnés) ; si les jointures ne passent pas, prédicats écrits à la main.
+Second filet (si Postgres) : RLS sur l'`agency_id` des tables métier uniquement, en `FORCE ROW LEVEL SECURITY`, rôle applicatif non propriétaire, cabinet posé à chaque transaction, rôle dédié pour le worker. « Qui le voit » reste dans CASL seul.
 Raison : la visibilité dépend du lieu et du lien avec l'incident, pas du rôle seul ; une seule règle pour le web et le MCP ; le contrôle d'accès de Better Auth n'a pas de conditions.
 Options écartées :
 - ReBAC (OpenFGA, SpiceDB) : service en plus, double écriture base et moteur, filtrage des listes difficile ;
