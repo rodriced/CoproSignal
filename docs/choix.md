@@ -19,3 +19,20 @@ Raison : la visibilité dépend du lieu et du lien avec l'incident, pas du rôle
 Options écartées :
 - ReBAC (OpenFGA, SpiceDB) : service en plus, double écriture base et moteur, filtrage des listes difficile ;
 - ABAC externe (Cerbos, OPA) : service en plus, filtrage SQL des listes non vérifié.
+
+## Base de données
+Choix : PostgreSQL.
+Raison : RLS natif (second filet d'isolation), gratuit, auto-hébergeable dans l'UE.
+Options écartées : SQLite, MySQL : pas de RLS natif.
+
+## ORM
+Choix : Drizzle, version (v0 ou v1) figée par /ztp-architect et écrite dans les conventions.
+Raison : interpréteur CASL officiel pour le filtre SQL des listes ; RLS déclaré dans le schéma ; adaptateur Better Auth ; requêtes proches du SQL, sans génération de code.
+Options écartées :
+- Prisma : syntaxe RLS récente non vérifiée, SQL brut hors filtre CASL, génération du client à chaque worktree ;
+- Kysely : aucune intégration CASL, traduction des règles en SQL à écrire et tester soi-même.
+
+## Migration
+Choix : drizzle-kit, migrations SQL générées depuis le schéma et versionnées ; `FORCE ROW LEVEL SECURITY` et rôles en migration SQL personnalisée.
+Raison : fichiers SQL relisibles en revue, RLS inclus dans les migrations générées.
+Options écartées : Prisma Migrate (lié à Prisma) ; migrations SQL écrites à la main (sans schéma déclaratif, erreurs plus probables avec des agents).
