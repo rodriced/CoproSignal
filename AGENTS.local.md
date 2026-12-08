@@ -163,6 +163,9 @@ command/script must be trusted and outside the replay; use `ZTP_EVAL_SOURCE` to 
 
 ## Project conventions
 
+- Brique absente du PRD : écrire « non concerné ». Ne jamais choisir, installer ni configurer une brique que le PRD ne demande pas.
+- Migration : une migration déjà appliquée (fichier commité sur la Target branch) ne se modifie jamais. Toute correction passe par une nouvelle migration.
+
 << structure, stack, patterns, naming, commit rules — filled by /ztp-architect, as rules an agent can apply >>
 
 ### Zone rules
