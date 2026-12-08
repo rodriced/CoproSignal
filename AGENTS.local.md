@@ -16,7 +16,7 @@ agent through `AGENTS.md`, and stay stale until you reinstall.
 
 ```
 Merge mode:        pr
-Target branch:     dev
+Target branch:     main
 Plan validation:   human
 Ship confirmation: human
 Story track:       auto
