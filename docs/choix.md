@@ -36,3 +36,14 @@ Options écartées :
 Choix : drizzle-kit, migrations SQL générées depuis le schéma et versionnées ; `FORCE ROW LEVEL SECURITY` et rôles en migration SQL personnalisée.
 Raison : fichiers SQL relisibles en revue, RLS inclus dans les migrations générées.
 Options écartées : Prisma Migrate (lié à Prisma) ; migrations SQL écrites à la main (sans schéma déclaratif, erreurs plus probables avec des agents).
+
+## E-mails
+- E-mails transactionnels : confirmation de compte, mot de passe oublié, invitations (cabinet, gestionnaire, résident, artisan), changement de statut d'un incident, relances
+- E-mails marketing : non
+- Domaine d'envoi : mail.<domaine> (domaine à choisir) ; SPF, DKIM, DMARC à configurer
+- Fournisseur : Brevo (société française), relais SMTP `smtp-relay.brevo.com:587` via Nodemailer, avec une clé SMTP (pas une clé API) dans `.env.local`
+- Gabarits : React Email, rendus en HTML et en texte
+- Envoi : asynchrone, par une file de jobs dans Postgres (pg-boss, à valider par un essai avec le RLS) traitée par le worker, avec réessai
+- En local : faux serveur SMTP (Mailpit), aucun envoi réel ; les tests lisent les emails capturés
+- Quota : offre gratuite de Brevo limitée à 300 emails/jour
+- Point ouvert : en SMTP, pas de protection anti-doublon documentée chez Brevo (elle n'existe que par son API HTTP) ; si une confirmation d'envoi se perd, le réessai peut envoyer l'email deux fois
