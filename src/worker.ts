@@ -1,11 +1,9 @@
 import { createJobQueue } from "@/server/jobs/boss";
 import { registerHandlers } from "@/server/jobs/handlers";
+import { serverEnv } from "@/server/env";
 
 async function main() {
-  const connectionString = process.env.WORKER_DATABASE_URL;
-  if (!connectionString) throw new Error("WORKER_DATABASE_URL is missing");
-
-  const boss = createJobQueue(connectionString);
+  const boss = createJobQueue(serverEnv().WORKER_DATABASE_URL);
   boss.on("error", (error) => console.error("[worker]", error));
   await boss.start();
   await registerHandlers(boss);

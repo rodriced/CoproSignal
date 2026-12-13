@@ -1,0 +1,11 @@
+pnpm commitlint --edit "$1"
+
+# The acceptance-test commit is red by design (testing doctrine): unit tests are skipped for it
+# only — exact pipeline message and its docs/tests/<id>.md staged. Typecheck already ran.
+id=$(head -n 1 "$1" | sed -nE 's/^test\(([a-z0-9-]+)\): acceptance tests$/\1/p')
+if [ -n "$id" ] && git diff --cached --name-only | grep -qx "docs/tests/$id.md"; then
+  echo "Acceptance-test commit: unit tests skipped (red by design)."
+  exit 0
+fi
+
+pnpm test

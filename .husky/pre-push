@@ -1,0 +1,10 @@
+# Refuse any push whose target is main (git passes "<local ref> <local sha> <remote ref> <remote sha>" on stdin).
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "Push direct sur main refusé. Pousse une branche et ouvre une PR." >&2
+    exit 1
+  fi
+done
+
+pnpm typecheck
+pnpm test
