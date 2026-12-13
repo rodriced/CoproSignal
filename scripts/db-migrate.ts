@@ -43,7 +43,9 @@ async function main() {
     // 4. Runtime role passwords come from this environment's connection strings.
     for (const { role, urlVar } of RUNTIME_ROLES) {
       const url = new URL(required(urlVar));
-      if (decodeURIComponent(url.username) !== role) throw new Error(`${urlVar} must log in as ${role}`);
+      // The Supabase pooler names a role `<role>.<project-ref>`.
+      const user = decodeURIComponent(url.username).split(".")[0];
+      if (user !== role) throw new Error(`${urlVar} must log in as ${role}`);
       const password = client.escapeLiteral(decodeURIComponent(url.password));
       await client.query(`ALTER ROLE ${client.escapeIdentifier(role)} WITH LOGIN PASSWORD ${password}`);
     }

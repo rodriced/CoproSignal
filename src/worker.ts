@@ -1,4 +1,5 @@
 import { createJobQueue } from "@/server/jobs/boss";
+import { registerHandlers } from "@/server/jobs/handlers";
 
 async function main() {
   const connectionString = process.env.WORKER_DATABASE_URL;
@@ -7,7 +8,8 @@ async function main() {
   const boss = createJobQueue(connectionString);
   boss.on("error", (error) => console.error("[worker]", error));
   await boss.start();
-  // Handlers (boss.work) and schedules (boss.schedule) are registered here by the stories that need them.
+  await registerHandlers(boss);
+  // Schedules (boss.schedule) are registered here by the stories that need them.
   console.log("[worker] started");
 
   const shutdown = async (signal: string) => {
