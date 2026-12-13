@@ -1,0 +1,12 @@
+pnpm-lock.yaml
+drizzle/meta/
+docs/
+templates/
+.claude/
+.zero-to-prod/
+.ztp-tools/
+.worktrees/
+storage/
+AGENTS.md
+AGENTS.local.md
+CLAUDE.md
