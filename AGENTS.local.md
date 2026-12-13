@@ -166,7 +166,7 @@ command/script must be trusted and outside the replay; use `ZTP_EVAL_SOURCE` to 
 - Brique absente du PRD : écrire « non concerné ». Ne jamais choisir, installer ni configurer une brique que le PRD ne demande pas.
 - Migration : une migration déjà appliquée (fichier commité sur la Target branch) ne se modifie jamais. Toute correction passe par une nouvelle migration.
 
-- Stack : Next.js 16.5 (App Router), TypeScript strict, Tailwind 4, shadcn/ui, Drizzle **0.45.4 figée** (drizzle-kit 0.31.11), PostgreSQL 18, pg-boss 12, Zod 4. Jamais de Drizzle v1 sans un ADR qui remplace l'ADR 006.
+- Stack : Next.js 16.5 (App Router), TypeScript strict, Tailwind 4, shadcn/ui, Drizzle **0.45.4 figée** (drizzle-kit 0.31.11), PostgreSQL 17, pg-boss 12, Zod 4. Jamais de Drizzle v1 sans un ADR qui remplace l'ADR 006.
 - Ajouter un composant shadcn : `pnpm dlx shadcn@latest add <composant>`, jamais à la main.
 - Une feature métier = un dossier `src/features/<feature>/`, en kebab-case : `<feature>.service.ts` (règles, autorisation et requêtes Drizzle), `<feature>.schema.ts` (tables), `<feature>.actions.ts` (Server Actions), `components/`. `<feature>.repository.ts` seulement si une requête est partagée par plusieurs services, ou dépasse quelques lignes (jointures du filtre CASL, agrégats) — ADR 014.
 - Chaîne d'appel unique : page, Server Action, route handler, outil MCP ou job → service (→ repository s'il existe). Un adaptateur parse l'entrée, résout l'`Actor`, appelle le service et traduit ses erreurs ; il n'importe jamais `src/server/db` ni un repository.
@@ -174,8 +174,8 @@ command/script must be trusted and outside the replay; use `ZTP_EVAL_SOURCE` to 
 - La règle « qui le voit » vit seulement dans CASL ; le RLS ne porte que l'`agency_id`. Jamais de filtre de visibilité recopié dans un repository ou une page.
 - Une table métier porte `agency_id uuid not null` et se déclare avec `.enableRLS()` et `agencyIsolationPolicy("<table>")`, plus une migration personnalisée `ALTER TABLE … FORCE ROW LEVEL SECURITY`. Le schéma de la feature est réexporté dans `src/server/db/schema.ts`.
 - Une nouvelle migration : `pnpm db:generate`, ou `pnpm drizzle-kit generate --custom --name=<slug>` pour du SQL que drizzle-kit ne génère pas (FORCE RLS, droits, données).
-- Un job : déclarer sa queue dans `src/server/jobs/queues.ts`, l'envoyer dans la transaction métier (`boss.send(name, data, { db: fromDrizzle(tx, sql) })`), enregistrer son handler et ses `schedule()` dans `src/worker.ts`. Le handler appelle un service, jamais la base directement.
-- Fichiers : uniquement via `FileStorage`, servis par une route qui applique la règle de visibilité. Jamais de fichier sous `public/`, jamais d'URL directe vers le stockage.
+- Un job : déclarer sa queue dans `src/server/jobs/queues.ts`, l'envoyer dans la transaction métier (`boss.send(name, data, { db: fromDrizzle(tx, sql) })`), enregistrer son handler dans `registerHandlers()` (`src/server/jobs/handlers.ts`), partagé par le worker et le tick de la démo. Le handler appelle un service, jamais la base directement. Un délai (relance à 48 h…) est un job différé (`startAfter`) ; `schedule()` ne tourne pas en démo (ADR 017).
+- Fichiers : uniquement via `FileStorage`, obtenu par `createFileStorage(serverEnv())` (disque en local, S3 en démo), servis par une route qui applique la règle de visibilité. Jamais de fichier sous `public/`, jamais d'URL directe vers le stockage.
 - Variables d'environnement serveur : lues seulement via `serverEnv()` (`src/server/env.ts`), et chaque nouvelle variable est ajoutée au schéma Zod et à `.env.example`. Les secrets vont dans `.env.local`.
 - Le temps se lit par une horloge injectée (paramètre `now: Date`) dans toute règle qui dépend d'un délai, pour que les tests la simulent.
 - Erreurs : un service lève une erreur métier typée ; l'action ou la route la traduit en message utilisateur. Un refus d'autorisation sur un objet invisible répond comme un objet introuvable.

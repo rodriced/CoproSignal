@@ -1,6 +1,6 @@
 # ADR 005 — PostgreSQL 18
 
-- Status: accepted
+- Status: superseded by ADR 015
 - Date: 2026-12-10
 - Scope: framing
 
