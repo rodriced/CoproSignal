@@ -34,15 +34,15 @@ Verification mode: record
 Full suite:        execute-end
 E2E stage:         ship
 E2E scope:         story
-E2E smoke:         —
-E2E targets:       —
+E2E smoke:         e2e/smoke.spec.ts
+E2E targets:       chromium
 Build stage:       ship-if-route
 Issue tracker:     github
 Worktree root:     .worktrees/
 Sandbox port base: 3000
-Sandbox vars:      —
-Sandbox schema:    —
-Sandbox reset:     —
+Sandbox vars:      PORT, APP_URL, DATABASE_OWNER_URL, DATABASE_URL, WORKER_DATABASE_URL, STORAGE_DIR
+Sandbox schema:    src/server/db/, src/features/**/*.schema.ts, drizzle/
+Sandbox reset:     pnpm db:reset
 Intent source:     repo
 Intent read:       —
 Intent write:      —
@@ -106,10 +106,10 @@ again, and a tool it does not name is never proposed — no browser test on a pr
 no browser.
 
 ```
-Product type:       —
-Target environment: —
-UI check:           —
-E2E tool:           —
+Product type:       web app
+Target environment: browser
+UI check:           browser via playwright (chromium), mobile and desktop viewports
+E2E tool:           playwright
 ```
 
 | Setting | What it says |
@@ -122,12 +122,12 @@ E2E tool:           —
 ## Project commands
 
 ```
-Package manager:   —
-Test:              —
-Test focused:      —
-Typecheck:         —
-E2E:               —
-Build:             —
+Package manager:   pnpm
+Test:              pnpm test
+Test focused:      pnpm vitest run {files}
+Typecheck:         pnpm typecheck
+E2E:               pnpm test:e2e
+Build:             pnpm build
 Deploy:            —
 Smoke test:        —
 Rollback:          —
@@ -166,12 +166,31 @@ command/script must be trusted and outside the replay; use `ZTP_EVAL_SOURCE` to 
 - Brique absente du PRD : écrire « non concerné ». Ne jamais choisir, installer ni configurer une brique que le PRD ne demande pas.
 - Migration : une migration déjà appliquée (fichier commité sur la Target branch) ne se modifie jamais. Toute correction passe par une nouvelle migration.
 
-<< structure, stack, patterns, naming, commit rules — filled by /ztp-architect, as rules an agent can apply >>
+- Stack : Next.js 16.5 (App Router), TypeScript strict, Tailwind 4, shadcn/ui, Drizzle **0.45.4 figée** (drizzle-kit 0.31.11), PostgreSQL 18, pg-boss 12, Zod 4. Jamais de Drizzle v1 sans un ADR qui remplace l'ADR 006.
+- Ajouter un composant shadcn : `pnpm dlx shadcn@latest add <composant>`, jamais à la main.
+- Une feature métier = un dossier `src/features/<feature>/`, en kebab-case : `<feature>.service.ts` (règles, autorisation et requêtes Drizzle), `<feature>.schema.ts` (tables), `<feature>.actions.ts` (Server Actions), `components/`. `<feature>.repository.ts` seulement si une requête est partagée par plusieurs services, ou dépasse quelques lignes (jointures du filtre CASL, agrégats) — ADR 014.
+- Chaîne d'appel unique : page, Server Action, route handler, outil MCP ou job → service (→ repository s'il existe). Un adaptateur parse l'entrée, résout l'`Actor`, appelle le service et traduit ses erreurs ; il n'importe jamais `src/server/db` ni un repository.
+- Le service reçoit un `Actor` (utilisateur, cabinet, rôles), jamais une requête ni un cookie. Il valide l'entrée avec Zod, contrôle le droit avec CASL, puis ouvre la transaction avec `withAgency(db, actor.agencyId, tx => …)`. Les requêtes s'exécutent sur ce `tx` ; un repository, s'il existe, le reçoit et n'ouvre jamais de transaction.
+- La règle « qui le voit » vit seulement dans CASL ; le RLS ne porte que l'`agency_id`. Jamais de filtre de visibilité recopié dans un repository ou une page.
+- Une table métier porte `agency_id uuid not null` et se déclare avec `.enableRLS()` et `agencyIsolationPolicy("<table>")`, plus une migration personnalisée `ALTER TABLE … FORCE ROW LEVEL SECURITY`. Le schéma de la feature est réexporté dans `src/server/db/schema.ts`.
+- Une nouvelle migration : `pnpm db:generate`, ou `pnpm drizzle-kit generate --custom --name=<slug>` pour du SQL que drizzle-kit ne génère pas (FORCE RLS, droits, données).
+- Un job : déclarer sa queue dans `src/server/jobs/queues.ts`, l'envoyer dans la transaction métier (`boss.send(name, data, { db: fromDrizzle(tx, sql) })`), enregistrer son handler et ses `schedule()` dans `src/worker.ts`. Le handler appelle un service, jamais la base directement.
+- Fichiers : uniquement via `FileStorage`, servis par une route qui applique la règle de visibilité. Jamais de fichier sous `public/`, jamais d'URL directe vers le stockage.
+- Variables d'environnement serveur : lues seulement via `serverEnv()` (`src/server/env.ts`), et chaque nouvelle variable est ajoutée au schéma Zod et à `.env.example`. Les secrets vont dans `.env.local`.
+- Le temps se lit par une horloge injectée (paramètre `now: Date`) dans toute règle qui dépend d'un délai, pour que les tests la simulent.
+- Erreurs : un service lève une erreur métier typée ; l'action ou la route la traduit en message utilisateur. Un refus d'autorisation sur un objet invisible répond comme un objet introuvable.
+- Messages et textes de l'interface en français ; code, identifiants et commentaires en anglais.
+- Formatage : Prettier (`pnpm format`), lint : `pnpm lint`. Commits : Conventional Commits (`feat(<id>): …`, `test(<id>): …`, `chore: …`, `docs: …`).
 
 ### Zone rules
 
-<< written by /ztp-architect, Step 6 — the detail lives only in the rule file; this table points to it, with the same `paths` >>
+Détail dans chaque fichier ; ce tableau n'en est que l'index, avec les mêmes `paths`.
 
 | Zone | Paths | Rule | Summary |
 |---|---|---|---|
-| << zone >> | `<< **/src/… /** >>` | .claude/rules/<< zone >>.md | << one line >> |
+| db | `**/src/server/db/**`, `**/drizzle/**` | .claude/rules/db.md | `withAgency`, tables métier en RLS forcé, rôles d'exécution, migrations jamais modifiées |
+| jobs | `**/src/server/jobs/**`, `**/src/worker.ts` | .claude/rules/jobs.md | queues créées par `db:migrate`, envoi transactionnel, handler → service, idempotent |
+| storage | `**/src/server/storage/**` | .claude/rules/storage.md | tout passe par `FileStorage`, clés générées, lien signé ≠ autorisation |
+| app | `**/src/app/**` | .claude/rules/app.md | vue seulement : jamais de base, de repository ni de pg-boss |
+| ui | `**/src/components/ui/**` | .claude/rules/ui.md | composants générés par la CLI shadcn, sans logique métier |
+| tests | `**/*.test.ts`, `**/*.test.tsx`, `**/e2e/**` | .claude/rules/tests.md | test à côté du code, `AC<n> — …`, `now` injecté, service testé sur le Postgres réel |
