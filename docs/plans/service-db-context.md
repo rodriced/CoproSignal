@@ -36,7 +36,8 @@ it to the service); make server env access go through `serverEnv()`; land the pr
 `docs/decisions/019-service-database-handle.md`, `docs/plans/service-db-context.md`,
 `src/server/runtime.ts`, `src/worker.ts`, `eslint.config.mjs`, `.claude/rules/app.md`,
 `.claude/rules/jobs.md`, `.claude/rules/db.md`, `AGENTS.local.md`, `package.json`, `pnpm-lock.yaml`,
-`.husky/pre-commit`, `.lintstagedrc.json`.
+`.husky/pre-commit`, `.husky/commit-msg`, `.husky/pre-push`, `.lintstagedrc.json`,
+`commitlint.config.mjs`.
 
 ## Escalation check
 - Product code that changes behavior: no — `runtime.ts` has no caller yet; the worker now validates
@@ -44,6 +45,13 @@ it to the service); make server env access go through `serverEnv()`; land the pr
 - Schema migration: no. Authorization: no (RLS and CASL unchanged). API contract: no.
 - Business rule: no. Runtime dependency added: no (husky, lint-staged are devDependencies, already in
   `package.json`).
+
+## Git hooks (added after validation, at the human's request)
+- `pre-commit`: lint-staged (ESLint report-only on staged files) + `gitleaks git --pre-commit --staged`.
+  No tests nor typecheck: the frozen acceptance-test commit is red by design.
+- `commit-msg`: commitlint, `@commitlint/config-conventional` (devDependencies).
+- `pre-push`: refuse a push targeting `main`, then `pnpm typecheck` + `pnpm test`. No build, no E2E:
+  `E2E stage: ship`, `Build stage: ship-if-route`.
 
 ## Verification
 Once each: `pnpm lint`, `pnpm typecheck`, `pnpm vitest run src/server/jobs/tick.test.ts`; ESLint
