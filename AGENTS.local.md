@@ -193,4 +193,5 @@ Détail dans chaque fichier ; ce tableau n'en est que l'index, avec les mêmes `
 | storage | `**/src/server/storage/**` | .claude/rules/storage.md | tout passe par `FileStorage`, clés générées, lien signé ≠ autorisation |
 | app | `**/src/app/**` | .claude/rules/app.md | vue seulement : jamais de base, de repository ni de pg-boss |
 | ui | `**/src/components/ui/**` | .claude/rules/ui.md | composants générés par la CLI shadcn, sans logique métier |
+| features | `**/src/features/**` | .claude/rules/features.md | service `(ctx, input)` + `withAgency`, CASL seul pour la visibilité, actions/composants = adaptateurs |
 | tests | `**/*.test.ts`, `**/*.test.tsx`, `**/e2e/**` | .claude/rules/tests.md | test à côté du code, `AC<n> — …`, `now` injecté, service testé sur le Postgres réel |

@@ -38,7 +38,7 @@ it to the service); make server env access go through `serverEnv()`; land the pr
 `.claude/rules/jobs.md`, `.claude/rules/db.md`, `AGENTS.local.md`, `package.json`, `pnpm-lock.yaml`,
 `.husky/pre-commit`, `.husky/commit-msg`, `.husky/pre-push`, `.lintstagedrc.json`,
 `commitlint.config.mjs`, `.claude/settings.json` (project permissions and Claude Code hooks), `.claude/hooks/protect-files.sh`,
-added at the human's request.
+`.claude/rules/features.md` (+ its line in the `AGENTS.local.md` zone index), added at the human's request.
 
 ## Escalation check
 - Product code that changes behavior: no — `runtime.ts` has no caller yet; the worker now validates
