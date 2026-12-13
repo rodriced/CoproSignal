@@ -48,9 +48,11 @@ it to the service); make server env access go through `serverEnv()`; land the pr
   `package.json`).
 
 ## Git hooks (added after validation, at the human's request)
-- `pre-commit`: lint-staged (ESLint report-only on staged files) + `gitleaks git --pre-commit --staged`.
-  No tests nor typecheck: the frozen acceptance-test commit is red by design.
-- `commit-msg`: commitlint, `@commitlint/config-conventional` (devDependencies).
+- `pre-commit`: lint-staged (ESLint report-only on staged files), `gitleaks git --pre-commit --staged`,
+  `pnpm typecheck`.
+- `commit-msg`: commitlint (`@commitlint/config-conventional`), then `pnpm test`, skipped only for the
+  acceptance-test commit (exact `test(<id>): acceptance tests` message with `docs/tests/<id>.md`
+  staged): its tests are red by design, its skeletons make it typecheck.
 - `pre-push`: refuse a push targeting `main`, then `pnpm typecheck` + `pnpm test`. No build, no E2E:
   `E2E stage: ship`, `Build stage: ship-if-route`.
 
