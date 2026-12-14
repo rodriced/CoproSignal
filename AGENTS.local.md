@@ -180,18 +180,35 @@ command/script must be trusted and outside the replay; use `ZTP_EVAL_SOURCE` to 
 - Le temps se lit par une horloge injectée (paramètre `now: Date`) dans toute règle qui dépend d'un délai, pour que les tests la simulent.
 - Erreurs : un service lève une erreur métier typée ; l'action ou la route la traduit en message utilisateur. Un refus d'autorisation sur un objet invisible répond comme un objet introuvable.
 - Messages et textes de l'interface en français ; code, identifiants et commentaires en anglais.
+- Nommage : fichiers en kebab-case, composants en PascalCase, services verbe + nom (`createIncident`), actions `<verbe><Nom>Action`, schémas d'entrée `<x>InputSchema`.
+- Écriture : uniquement par Server Action, qui re-résout l'acteur et renvoie un `ActionResult<T>` (`{ ok: true; data }` ou `{ ok: false; error; fieldErrors? }`).
+- Erreurs typées dans `src/server/errors.ts` (`DomainError`, `NotFoundError`, `ValidationError`, `ConflictError`) : le service lève des codes, l'adaptateur produit la phrase française en un seul endroit.
+- Aucun texte d'interface dans un service, un job ou la base (codes et valeurs d'énumération) ; dates en UTC, affichées via `src/lib/format.ts` (`fr-FR`, `Europe/Paris`).
+- Dépendances injectées par paramètre (`ctx`, `now`, intégrations), jamais par un conteneur ; singletons lazy réservés aux ressources de processus.
 - Formatage : Prettier (`pnpm format`), lint : `pnpm lint`. Commits : Conventional Commits (`feat(<id>): …`, `test(<id>): …`, `chore: …`, `docs: …`).
 
 ### Zone rules
 
-Détail dans chaque fichier ; ce tableau n'en est que l'index, avec les mêmes `paths`.
+Règles rangées par couche sous `.claude/rules/` ; détail et quand lire : `.claude/rules/RULES-INDEX.md` (chargé dans tout contexte). Ce tableau n'en est que l'index, avec les mêmes `paths` ; les deux se modifient ensemble.
 
 | Zone | Paths | Rule | Summary |
 |---|---|---|---|
-| db | `**/src/server/db/**`, `**/drizzle/**` | .claude/rules/db.md | `withAgency`, tables métier en RLS forcé, rôles d'exécution, migrations jamais modifiées |
-| jobs | `**/src/server/jobs/**`, `**/src/worker.ts` | .claude/rules/jobs.md | queues créées par `db:migrate`, envoi transactionnel, handler → service, idempotent |
-| storage | `**/src/server/storage/**` | .claude/rules/storage.md | tout passe par `FileStorage`, clés générées, lien signé ≠ autorisation |
-| app | `**/src/app/**` | .claude/rules/app.md | vue seulement : jamais de base, de repository ni de pg-boss |
-| ui | `**/src/components/ui/**` | .claude/rules/ui.md | composants générés par la CLI shadcn, sans logique métier |
-| features | `**/src/features/**` | .claude/rules/features.md | service `(ctx, input)` + `withAgency`, CASL seul pour la visibilité, actions/composants = adaptateurs |
-| tests | `**/*.test.ts`, `**/*.test.tsx`, `**/e2e/**` | .claude/rules/tests.md | test à côté du code, `AC<n> — …`, `now` injecté, service testé sur le Postgres réel |
+| index | — (toujours chargé) | .claude/rules/RULES-INDEX.md | quelle règle lire avant de créer un fichier, et 3 parcours types |
+| naming | `**/src/**` | .claude/rules/00-general/naming.md | dossiers de feature, kebab-case, verbe + nom, `<x>InputSchema`, imports entre features |
+| errors | `**/src/**` | .claude/rules/00-general/errors.md | `DomainError` + sous-classes, codes, traduction en un seul endroit, invisible = introuvable |
+| logging | `**/src/server/**`, `**/src/features/**` | .claude/rules/00-general/logging.md | logger JSON, ids seulement, audit ≠ log |
+| patterns | `**/src/**` | .claude/rules/00-general/patterns.md | injection par paramètre, singletons lazy de processus seulement, pas de repository générique |
+| i18n-format | `**/src/**` | .claude/rules/00-general/i18n-format.md | aucun texte d'interface hors présentation, `src/lib/format.ts`, UTC en base |
+| lib | `**/src/lib/**` | .claude/rules/00-general/lib.md | fonctions pures et isomorphes, sans IO |
+| routes | `**/src/app/**` | .claude/rules/01-presentation/routes.md | vue seulement, une URL par ressource, groupes `(auth)`/`(app)`, page fine, lecture directe, cache |
+| components | `**/src/components/**`, `**/src/features/**/components/**` | .claude/rules/01-presentation/components.md | `"use client"` sur la feuille, aucun import serveur, affichage d'`ActionResult` |
+| forms | `**/*.actions.ts`, `**/*.input.ts`, `**/src/features/**/components/**` | .claude/rules/01-presentation/forms.md | écriture = Server Action, acteur re-résolu, `ActionResult`, schéma `*.input.ts`, Conform |
+| ui-shadcn | `**/src/components/ui/**` | .claude/rules/01-presentation/ui-shadcn.md | composants générés par la CLI shadcn, sans logique métier |
+| services | `**/*.service.ts`, `**/*.rules.ts` | .claude/rules/02-services/services.md | service `(ctx, input)` + `withAgency`, CASL seul pour la visibilité, `*.rules.ts` purs, `server-only` |
+| auth | `**/src/server/auth/**` | .claude/rules/02-services/auth.md | `requireActor()` mémoïsé, Better Auth, CASL |
+| jobs | `**/src/server/jobs/**`, `**/src/worker.ts` | .claude/rules/02-services/jobs.md | queues créées par `db:migrate`, envoi transactionnel, handler → service, idempotent |
+| integrations | `**/src/server/integrations/**` | .claude/rules/02-services/integrations.md | interface + fabrique + faux pour les tests, templates d'email |
+| db | `**/src/server/db/**`, `**/drizzle/**`, `**/*.repository.ts` | .claude/rules/03-data/db.md | `withAgency`, rôles d'exécution, repository sur le `tx`, migrations jamais modifiées |
+| schema | `**/*.schema.ts`, `**/src/server/db/schema.ts` | .claude/rules/03-data/schema.md | table métier : `agency_id`, RLS forcé, réexport |
+| storage | `**/src/server/storage/**` | .claude/rules/03-data/storage.md | tout passe par `FileStorage`, clés générées, lien signé ≠ autorisation |
+| tests | `**/*.test.ts`, `**/*.test.tsx`, `**/e2e/**` | .claude/rules/04-tests/tests.md | test à côté du code, test par couche, `AC<n> — …`, `now` injecté, service testé sur le Postgres réel |

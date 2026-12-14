@@ -2,7 +2,7 @@
 paths:
   - "**/src/server/storage/**"
 ---
-# storage — private files and temporary links
+# data — storage: private files and temporary links
 
 - Every file goes through the `FileStorage` interface, obtained from `createFileStorage(serverEnv())` (`disk` locally, `s3` on the demo); a new backend is a new implementation of it, never a direct call from a feature.
 - Never a presigned or public read URL from the bucket; a presigned upload URL is allowed (writing is not reading).

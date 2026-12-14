@@ -38,7 +38,7 @@ const eslintConfig = defineConfig([
       "src/features/**/components/**",
       "src/features/**/*.actions.{ts,tsx}",
     ],
-    // The demo tick endpoint is the jobs runtime entry point (.claude/rules/jobs.md).
+    // The demo tick endpoint is the jobs runtime entry point (.claude/rules/02-services/jobs.md).
     ignores: ["src/app/api/jobs/tick/route.ts"],
     rules: {
       "no-restricted-imports": [
