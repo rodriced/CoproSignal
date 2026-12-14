@@ -1,5 +1,7 @@
 # Rules index — which rule to read, and when
 
+Nouvelle feature CRUD : lire d'abord `docs/reference/crud.md` (chaque couche, sa règle, un extrait).
+
 Un fichier de règles se charge seul quand un fichier de ses `paths` est lu. Cet index sert à
 le lire **avant** de créer un fichier qui n'existe pas encore (nouvelle page, nouvelle feature,
 nouvelle table) : aucun fichier correspondant n'a alors été lu, donc rien ne s'est chargé.
