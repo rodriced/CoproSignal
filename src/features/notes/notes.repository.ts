@@ -1,19 +1,20 @@
+import { desc, eq } from "drizzle-orm";
 import type { Transaction } from "@/server/db/client";
-import type { NewNote, Note } from "./notes.schema";
+import { notes, type NewNote, type Note } from "./notes.schema";
 
-export async function selectNotes(tx: Transaction): Promise<Note[]> {
-  void tx;
-  return [];
+// Every query of the feature, each on the service's `tx` (ADR 020): no transaction opened here,
+// no business rule, no visibility filter — the agency clause is the RLS policy of the table.
+
+export function selectNotes(tx: Transaction): Promise<Note[]> {
+  return tx.select().from(notes).orderBy(desc(notes.updatedAt));
 }
 
 export async function selectNote(tx: Transaction, id: string): Promise<Note | undefined> {
-  void tx;
-  void id;
-  return undefined;
+  const [note] = await tx.select().from(notes).where(eq(notes.id, id));
+  return note;
 }
 
 export async function insertNote(tx: Transaction, values: NewNote): Promise<Note> {
-  void tx;
-  void values;
-  return undefined as unknown as Note;
+  const [note] = await tx.insert(notes).values(values).returning();
+  return note;
 }

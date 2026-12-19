@@ -4,3 +4,4 @@
  * drizzle-kit and the Drizzle client read this file.
  */
 export * from "./roles";
+export * from "@/features/notes/notes.schema";
