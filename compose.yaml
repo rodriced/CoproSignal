@@ -1,4 +1,6 @@
 # Local services only (development and story sandboxes). Production hosting is an open point: docs/deployment.md.
+# Test database: `coprosignal_test`, on this same postgres service (same engine and version as
+# production, PostgreSQL 17). Its URLs live in .env.test; `pnpm test:db:reset` recreates it.
 name: coprosignal
 services:
   postgres:

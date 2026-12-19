@@ -165,8 +165,9 @@ La doctrine exige un test par AC : chaque ligne ci-dessous devient, dans le plan
 
 ## Données de test
 
-- Base de test : PostgreSQL 17 local (`postgres:17-alpine` via `compose.yaml`), jamais une base distante.
-- Réinitialisation : `pnpm db:reset` (reset, migrations, puis seed).
+- Base de test : `coprosignal_test`, sur le PostgreSQL 17 local (`postgres:17-alpine` via `compose.yaml`), décrite par `.env.test` (versionné, valeurs locales fictives), jamais une base distante.
+- Niveaux : `pnpm test:unit` (projet Vitest `unit`, sans base ni réseau) · `pnpm test:integration` (projet `integration` : `*.repository.test.ts`, `src/server/db/**`, `src/server/auth/**`, rôle `coprosignal_app`, refuse toute base non locale ou sans suffixe `_test`). `pnpm test` lance les deux. Exemple d'intégration : `src/server/db/tenant.repository.test.ts`.
+- Réinitialisation de la base de test : `pnpm test:db:reset` (recrée `coprosignal_test`, migrations, puis seed ; refuse un hôte non local ou un nom sans `_test`). `pnpm db:reset` reste celle de la base de développement.
 - Comptes de test : fictifs, créés par le seed (`src/server/db/seed.ts`, vide à la fondation ; chaque story y ajoute sa part) :
   - s01 : un cabinet, la résidence « Les Jardins du Parc » avec les bâtiments A et B, leurs lots et parties communes, un gestionnaire rattaché, Marie (résidente en B) et Paul (résident en A) ;
   - s03 / s04 : un second cabinet, un second gestionnaire et une seconde résidence, un admin du cabinet ;
