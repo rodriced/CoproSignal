@@ -185,7 +185,7 @@ command/script must be trusted and outside the replay; use `ZTP_EVAL_SOURCE` to 
 - Erreurs typées dans `src/server/errors.ts` (`DomainError`, `NotFoundError`, `ValidationError`, `ConflictError`) : le service lève des codes, l'adaptateur produit la phrase française en un seul endroit.
 - Aucun texte d'interface dans un service, un job ou la base (codes et valeurs d'énumération) ; dates en UTC, affichées via `src/lib/format.ts` (`fr-FR`, `Europe/Paris`).
 - Dépendances injectées par paramètre (`ctx`, `now`, intégrations), jamais par un conteneur ; singletons lazy réservés aux ressources de processus.
-- Formatage : Prettier (`pnpm format`), lint : `pnpm lint`. Commits : Conventional Commits (`feat(<id>): …`, `test(<id>): …`, `chore: …`, `docs: …`).
+- Formatage : Prettier (`pnpm format`), lint : `pnpm lint` (tout le dépôt), `lint-staged` au commit, warnings refusés. Commits : Conventional Commits (`feat(<id>): …`, `test(<id>): …`, `chore: …`, `docs: …`).
 
 ### Zone rules
 
