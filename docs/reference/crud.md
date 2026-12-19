@@ -41,6 +41,8 @@ src/features/notes/
   notes.input.ts           schémas Zod des formulaires (isomorphe)
   notes.rules.ts           transitions de statut, pures
   notes.rules.test.ts
+  notes.repository.ts      requêtes Drizzle sur le tx (ADR 020)
+  notes.repository.test.ts
   notes.service.ts         listNotes, getNote, createNote, updateNote, publishNote, deleteNote
   notes.service.test.ts
   notes.actions.ts         createNoteAction, updateNoteAction, publishNoteAction, deleteNoteAction
@@ -58,10 +60,10 @@ drizzle/NNNN_notes-force-rls.sql
 e2e/<story-id>.spec.ts
 ```
 
-Pas de `notes.repository.ts` : aucune requête n'est partagée ni longue (ADR 014). Il
-apparaîtrait si le filtre CASL demandait des jointures.
+`notes.repository.ts` existe dès que le service lit ou écrit (ADR 020) : le service ne contient
+aucune requête Drizzle, ce qui permet de le tester repository mocké.
 
-## 2. Données — `src/features/notes/notes.schema.ts`
+## 2. Données — `notes.schema.ts` et `notes.repository.ts`
 
 Règles : [schema](../../.claude/rules/03-data/schema.md), [db](../../.claude/rules/03-data/db.md).
 
@@ -89,6 +91,7 @@ export const notes = pgTable(
 ).enableRLS();
 
 export type Note = typeof notes.$inferSelect;
+export type NewNote = typeof notes.$inferInsert;
 ```
 
 Réexport, une ligne dans `src/server/db/schema.ts` :
@@ -107,6 +110,49 @@ ALTER TABLE "notes" FORCE ROW LEVEL SECURITY;
 Aucun `GRANT` : `drizzle/0000_roles.sql` donne déjà par défaut `SELECT, INSERT, UPDATE,
 DELETE` aux deux rôles d'exécution sur toute nouvelle table. Une migration commitée sur `dev`
 ne se modifie plus.
+
+Le repository, `src/features/notes/notes.repository.ts` — toutes les requêtes de la feature,
+chacune sur le `tx` reçu du service :
+
+```ts
+import "server-only"; // unverified: server-only (Next 16.5 docs call the package optional; not checked here)
+import { desc, eq, type SQL } from "drizzle-orm";
+import type { Transaction } from "@/server/db/client";
+import { notes, type NewNote, type Note } from "./notes.schema";
+
+/** `visible` is the CASL filter built by the service; the repository never writes one. */
+export function selectNotes(tx: Transaction, visible: SQL | undefined): Promise<Note[]> {
+  return tx.select().from(notes).where(visible).orderBy(desc(notes.updatedAt));
+}
+
+export async function selectNote(tx: Transaction, id: string): Promise<Note | undefined> {
+  const [note] = await tx.select().from(notes).where(eq(notes.id, id));
+  return note;
+}
+
+export async function selectNoteForUpdate(tx: Transaction, id: string): Promise<Note | undefined> {
+  const [note] = await tx.select().from(notes).where(eq(notes.id, id)).for("update");
+  return note;
+}
+
+export async function insertNote(tx: Transaction, values: NewNote): Promise<Note> {
+  const [note] = await tx.insert(notes).values(values).returning();
+  return note;
+}
+
+export async function updateNoteById(tx: Transaction, id: string, patch: Partial<NewNote>): Promise<Note> {
+  const [note] = await tx.update(notes).set(patch).where(eq(notes.id, id)).returning();
+  return note;
+}
+
+export async function deleteNoteById(tx: Transaction, id: string): Promise<void> {
+  await tx.delete(notes).where(eq(notes.id, id));
+}
+```
+
+Aucune transaction ouverte, aucune règle métier, aucun filtre de visibilité écrit à la main :
+le repository exécute ce que le service lui demande. Pas de repository générique (une fonction
+par besoin des services).
 
 ## 3. Entrée — `src/features/notes/notes.input.ts`
 
@@ -176,7 +222,6 @@ Le service :
 
 ```ts
 import "server-only"; // unverified: server-only (Next 16.5 docs call the package optional; not checked here)
-import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Database, Transaction } from "@/server/db/client";
 import { withAgency } from "@/server/db/tenant";
@@ -191,6 +236,14 @@ import {
   type NoteIdInput,
   type UpdateNoteInput,
 } from "./notes.input";
+import {
+  deleteNoteById,
+  insertNote,
+  selectNote,
+  selectNoteForUpdate,
+  selectNotes,
+  updateNoteById,
+} from "./notes.repository";
 import { canTransition } from "./notes.rules";
 import { notes, type Note } from "./notes.schema";
 
@@ -205,11 +258,7 @@ function parse<S extends z.ZodType>(schema: S, input: unknown): z.output<S> {
 export async function listNotes(ctx: Ctx): Promise<Note[]> {
   const ability = defineAbilityFor(ctx.actor);
   return withAgency(ctx.db, ctx.actor.agencyId, (tx) =>
-    tx
-      .select()
-      .from(notes)
-      .where(accessibleWhere(ability, "read", notes)) // CASL rules → SQL (rulesToAST + @ucast/sql), lands with s03
-      .orderBy(desc(notes.updatedAt)),
+    selectNotes(tx, accessibleWhere(ability, "read", notes)), // CASL rules → SQL (rulesToAST + @ucast/sql), lands with s03
   );
 }
 
@@ -217,7 +266,7 @@ export async function getNote(ctx: Ctx, input: NoteIdInput): Promise<Note> {
   const { id } = parse(noteIdInputSchema, input);
   const ability = defineAbilityFor(ctx.actor);
   return withAgency(ctx.db, ctx.actor.agencyId, async (tx) => {
-    const [note] = await tx.select().from(notes).where(eq(notes.id, id));
+    const note = await selectNote(tx, id);
     // Invisible answers exactly like missing.
     if (!note || ability.cannot("read", subject("Note", note))) throw new NotFoundError("note.not_found");
     return note;
@@ -228,37 +277,30 @@ export async function createNote(ctx: Ctx, input: CreateNoteInput): Promise<Note
   const data = parse(createNoteInputSchema, input);
   const ability = defineAbilityFor(ctx.actor);
   if (ability.cannot("create", "Note")) throw new NotFoundError("note.not_found");
-  return withAgency(ctx.db, ctx.actor.agencyId, async (tx) => {
-    const [note] = await tx
-      .insert(notes)
-      .values({ ...data, agencyId: ctx.actor.agencyId, authorId: ctx.actor.userId })
-      .returning();
-    return note;
-  });
+  return withAgency(ctx.db, ctx.actor.agencyId, (tx) =>
+    insertNote(tx, { ...data, agencyId: ctx.actor.agencyId, authorId: ctx.actor.userId }),
+  );
 }
 
 export async function updateNote(ctx: Ctx, input: UpdateNoteInput, now: Date): Promise<Note> {
   const { id, ...data } = parse(updateNoteInputSchema, input);
-  return mutate(ctx, id, "update", (tx) =>
-    tx.update(notes).set({ ...data, updatedAt: now }).where(eq(notes.id, id)).returning(),
-  );
+  return mutate(ctx, id, "update", (tx) => updateNoteById(tx, id, { ...data, updatedAt: now }));
 }
 
 export async function publishNote(ctx: Ctx, input: NoteIdInput, now: Date): Promise<Note> {
   const { id } = parse(noteIdInputSchema, input);
   return mutate(ctx, id, "publish", (tx, note) => {
     if (!canTransition(note.status, "published")) throw new ConflictError("note.invalid_transition");
-    return tx
-      .update(notes)
-      .set({ status: "published", publishedAt: now, updatedAt: now })
-      .where(eq(notes.id, id))
-      .returning();
+    return updateNoteById(tx, id, { status: "published", publishedAt: now, updatedAt: now });
   });
 }
 
 export async function deleteNote(ctx: Ctx, input: NoteIdInput): Promise<void> {
   const { id } = parse(noteIdInputSchema, input);
-  await mutate(ctx, id, "delete", (tx) => tx.delete(notes).where(eq(notes.id, id)).returning());
+  await mutate(ctx, id, "delete", async (tx, note) => {
+    await deleteNoteById(tx, id);
+    return note;
+  });
 }
 
 /** Loads the note in the agency's transaction, checks the CASL action, then runs the write on the same tx. */
@@ -266,23 +308,23 @@ async function mutate(
   ctx: Ctx,
   id: string,
   action: "update" | "publish" | "delete",
-  write: (tx: Transaction, note: Note) => Promise<Note[]>,
+  write: (tx: Transaction, note: Note) => Promise<Note>,
 ): Promise<Note> {
   const ability = defineAbilityFor(ctx.actor);
   return withAgency(ctx.db, ctx.actor.agencyId, async (tx) => {
-    const [note] = await tx.select().from(notes).where(eq(notes.id, id)).for("update");
+    const note = await selectNoteForUpdate(tx, id);
     if (!note || ability.cannot(action, subject("Note", note))) throw new NotFoundError("note.not_found");
-    const [written] = await write(tx, note);
-    return written;
+    return write(tx, note);
   });
 }
 ```
 
 `Database` et `Transaction` viennent de `src/server/db/client.ts`. À retenir : signature
-`(ctx, input)` + `now` quand une valeur dépend du temps ; Zod → CASL → `withAgency` ; le service
-lève des **codes** (`note.not_found`, `note.invalid_transition`), jamais une phrase ; aucun
-`ctx.actor` de confiance venu du client (l'action le re-résout). Un handler de job appellerait
-le même service avec `{ db: workerDatabase(), actor }`.
+`(ctx, input)` + `now` quand une valeur dépend du temps ; Zod → CASL → `withAgency` → repository
+sur le `tx` ; aucune requête Drizzle dans le service (ADR 020) ; le service lève des **codes**
+(`note.not_found`, `note.invalid_transition`), jamais une phrase ; aucun `ctx.actor` de
+confiance venu du client (l'action le re-résout). Un handler de job appellerait le même service
+avec `{ db: workerDatabase(), actor }`.
 
 ## 6. Action — `src/features/notes/notes.actions.ts`
 
@@ -492,8 +534,12 @@ serveur rejoignent les champs (ici, affichées à côté, sans Conform).
 
 ## 9. Tests
 
-Règle : [tests](../../.claude/rules/04-tests/tests.md). Un test par critère d'acceptation,
-nommé `AC<n> — …`, à la couche où vit la règle.
+Règles : [tests](../../.claude/rules/04-tests/tests.md),
+[rules](../../.claude/rules/04-tests/rules.md),
+[services](../../.claude/rules/04-tests/services.md),
+[data](../../.claude/rules/04-tests/data.md),
+[e2e](../../.claude/rules/04-tests/e2e.md). Un test par critère d'acceptation, nommé
+`AC<n> — …`, à la couche où vit la règle ; focalisé : `pnpm vitest run {files}`.
 
 `notes.rules.test.ts` — pur :
 
@@ -509,44 +555,87 @@ describe("note status transitions", () => {
 });
 ```
 
-`notes.service.test.ts` — Postgres local réel, rôle `coprosignal_app` (règle, filtre CASL et RLS
-ensemble), `now` injecté :
+`notes.service.test.ts` — sans base : repository mocké, `withAgency` mocké, `now` injecté. Il
+vérifie ce que le service demande au repository, et qu'un refus n'écrit rien :
+
+```ts
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Database } from "@/server/db/client";
+import { testActor } from "@/server/auth/test-actor"; // lands with s01
+import { NotFoundError } from "@/server/errors"; // lands with the first story that needs it
+import { selectNoteForUpdate, updateNoteById } from "./notes.repository";
+import type { Note } from "./notes.schema";
+import { publishNote, updateNote } from "./notes.service";
+
+vi.mock("./notes.repository");
+vi.mock("@/server/db/tenant", () => ({ withAgency: (_db: unknown, _agencyId: string, work: (tx: object) => unknown) => work({}) }));
+
+const now = new Date("2026-12-14T09:00:00Z");
+const db = {} as Database; // never queried: the repository is mocked
+const author = testActor({ roles: ["resident"] }); // role names land with s01
+const draft = { id: "n1", authorId: author.userId, status: "draft" } as Note;
+
+describe("notes service", () => {
+  beforeEach(() => vi.clearAllMocks()); // no clearMocks in vitest.config.ts
+
+  it("AC4 — publishing stamps the note with the injected time", async () => {
+    const manager = testActor({ agencyId: author.agencyId, roles: ["manager"] });
+    vi.mocked(selectNoteForUpdate).mockResolvedValue(draft);
+
+    await publishNote({ db, actor: manager }, { id: draft.id }, now);
+    expect(updateNoteById).toHaveBeenCalledWith(expect.anything(), draft.id, {
+      status: "published",
+      publishedAt: now,
+      updatedAt: now,
+    });
+  });
+
+  it("AC5 — someone else's draft answers as missing and nothing is written", async () => {
+    const neighbour = testActor({ agencyId: author.agencyId, roles: ["resident"] });
+    vi.mocked(selectNoteForUpdate).mockResolvedValue(draft);
+
+    await expect(
+      updateNote({ db, actor: neighbour }, { id: draft.id, title: "T", body: "B" }, now),
+    ).rejects.toThrow(NotFoundError);
+    expect(updateNoteById).not.toHaveBeenCalled();
+  });
+});
+```
+
+Le mock rend une note, il ne décide jamais : la décision reste celle du service et de la
+politique réelle. La transition interdite (`ConflictError`) n'est pas retestée ici : elle vit
+dans `notes.rules.ts` et y est testée une fois ; la matrice des rôles appartient au test de
+politique (`access-policy.test.ts`, s03).
+
+`notes.repository.test.ts` — Postgres local réel, rôle `coprosignal_app`, justifié par le SQL :
+la clause de cabinet (RLS) de la requête de liste. Appel direct du repository dans `withAgency` :
 
 ```ts
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { withAgency } from "@/server/db/tenant";
 import { appDatabase } from "@/server/runtime"; // unverified: how vitest loads .env.local (no setup file yet)
-import { testActor } from "@/server/auth/test-actor"; // lands with s01
-import { createNote, listNotes, publishNote } from "./notes.service";
+import { insertNote, selectNotes } from "./notes.repository";
 
-const now = new Date("2026-12-14T09:00:00Z");
 const db = appDatabase();
 
-describe("notes service", () => {
-  it("AC1 — a note created in one agency is not listed in another", async () => {
-    // Two distinct agencies and a manager reader: only RLS can hide the row (no CASL shortcut).
-    const author = testActor({ agencyId: randomUUID(), roles: ["manager"] }); // role names land with s01
-    const otherAgency = testActor({ agencyId: randomUUID(), roles: ["manager"] });
-    const note = await createNote({ db, actor: author }, { title: "T", body: "B" });
+describe("notes repository", () => {
+  it("AC1 — a note of one agency is never listed in another", async () => {
+    const agencyA = randomUUID();
+    const agencyB = randomUUID();
+    const note = await withAgency(db, agencyA, (tx) =>
+      insertNote(tx, { agencyId: agencyA, authorId: randomUUID(), title: "T", body: "B" }), // author FK lands with s01: then a seeded user
+    );
 
-    expect((await listNotes({ db, actor: author })).map((n) => n.id)).toContain(note.id);
-    expect(await listNotes({ db, actor: otherAgency })).toEqual([]);
-  });
-
-  it("AC4 — publishing stamps the note with the injected time", async () => {
-    const manager = testActor({ agencyId: randomUUID(), roles: ["manager"] });
-    const { id } = await createNote({ db, actor: manager }, { title: "T", body: "B" });
-
-    const published = await publishNote({ db, actor: manager }, { id }, now);
-    expect(published).toMatchObject({ status: "published", publishedAt: now });
+    expect((await withAgency(db, agencyA, (tx) => selectNotes(tx, undefined))).map((n) => n.id)).toContain(note.id);
+    expect(await withAgency(db, agencyB, (tx) => selectNotes(tx, undefined))).toEqual([]);
   });
 });
 ```
 
 Un `agencyId` aléatoire par test : pas de nettoyage, pas de collision entre tests. Le test
-appelle le service, jamais une requête SQL écrite à la main. La transition interdite
-(`ConflictError`) n'est pas retestée ici : elle vit dans `notes.rules.ts` et y est testée une
-fois ; la matrice des rôles appartient au test de politique CASL (s03).
+appelle le repository, jamais une requête SQL écrite à la main. Sans filtre de visibilité
+(`undefined`), seule la RLS peut cacher la ligne : c'est elle que le test exerce.
 
 `e2e/<story-id>.spec.ts` — un seul scénario, un effet observé (URL atteinte, ligne relue après
 rechargement), compte issu du seed, sélection par rôle accessible :
@@ -579,12 +668,13 @@ est le nom accessible du champ ; un `data-testid` le remplace si ce texte doit b
 - [ ] Schéma réexporté dans `src/server/db/schema.ts`
 - [ ] Schémas d'entrée `<x>InputSchema` dans `<feature>.input.ts`, sans texte français
 - [ ] Transitions et délais dans `<feature>.rules.ts`, pur, testé seul
-- [ ] Service `(ctx: { db, actor }, input)` (+ `now`) : Zod → CASL → `withAgency`, codes d'erreur
+- [ ] Repository `<feature>.repository.ts` : toutes les requêtes, sur le `tx` reçu, sans transaction ni règle métier (ADR 020)
+- [ ] Service `(ctx: { db, actor }, input)` (+ `now`) : Zod → CASL → `withAgency` → repository, codes d'erreur
 - [ ] Règle « qui le voit » dans CASL seulement ; refus = `NotFoundError`
 - [ ] Server Action `<verbe><Nom>Action` : `requireActor()`, `appDatabase()`, `ActionResult`, `revalidatePath` / `redirect` hors `try`
 - [ ] Page fine sous `src/app/(app)/`, lecture sous `<Suspense>`, `notFound()`, jamais `"use cache"` sur des données du cabinet
 - [ ] Composants : `"use client"` sur la feuille seulement, statuts et dates via `noteStatusLabel` / `src/lib/format.ts`
-- [ ] Tests : `AC<n> — …`, règles pures, service sur Postgres réel avec deux cabinets, un seul end-to-end
+- [ ] Tests : `AC<n> — …`, règles pures, service repository mocké, repository sur Postgres réel avec deux cabinets, un seul end-to-end
 - [ ] Nouvelle variable → schéma de `serverEnv()` + `.env.example` ; nouvelle dépendance → ADR
 
 ## Pour aller plus loin
