@@ -1,6 +1,6 @@
 # ADR 014 — Couches d'une feature : service obligatoire, repository à la demande
 
-- Status: accepted
+- Status: superseded by 020
 - Date: 2026-12-13
 - Scope: framing
 
