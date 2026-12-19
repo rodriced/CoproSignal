@@ -8,6 +8,20 @@
       "when": 1796858082924,
       "tag": "0000_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797719366519,
+      "tag": "0001_jittery_thanos",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797719366946,
+      "tag": "0002_notes-force-rls",
+      "breakpoints": true
     }
   ]
 }

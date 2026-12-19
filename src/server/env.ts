@@ -21,6 +21,11 @@ const serverEnvSchema = z.object({
   S3_SECRET_ACCESS_KEY: optional(z.string().min(1)),
   // Bearer secret of POST /api/jobs/tick, where no permanent worker runs (Vercel).
   JOBS_TICK_SECRET: optional(z.string().min(32)),
+  // Reference CRUD /notes (ADR 021): `true` in .env.test only; unset, the routes answer 404.
+  REFERENCE_CRUD_ENABLED: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.stringbool().default(false),
+  ),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -31,4 +36,13 @@ let cached: ServerEnv | undefined;
 export function serverEnv(): ServerEnv {
   cached ??= serverEnvSchema.parse(process.env);
   return cached;
+}
+
+/**
+ * Whether the reference CRUD /notes is served. Read alone, without the rest of the environment,
+ * because the pages check it while `next build` prerenders them — the only moment a `notFound()`
+ * still answers a real 404 under Cache Components.
+ */
+export function referenceCrudEnabled(): boolean {
+  return serverEnvSchema.shape.REFERENCE_CRUD_ENABLED.parse(process.env.REFERENCE_CRUD_ENABLED);
 }
