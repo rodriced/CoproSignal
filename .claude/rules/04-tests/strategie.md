@@ -20,8 +20,8 @@ Une story est finie quand :
 | Scan de secrets | — | aucune commande déclarée au manifeste (`Secret scan: —`) ; le hook pre-commit lance pourtant `gitleaks git --pre-commit --staged` (incohérence manifeste ↔ hook, signalée) |
 
 Notes :
-- `pnpm lint` (`eslint .`) existe dans `package.json` mais n'est pas déclaré au manifeste ; le hook lance `lint-staged`, pas `pnpm lint`.
-- Le hook pre-commit relance aussi `pnpm test` et `pnpm typecheck` à chaque commit, et le pre-push les relance encore : hors périmètre de ce fichier, signalé seulement.
+- `pnpm lint` (`eslint --max-warnings=0 .`) applique la même règle que le hook (`--max-warnings=0`) à tout le dépôt ; le hook pre-commit, lui, lance `lint-staged` sur les seuls fichiers indexés.
+- Hooks : pre-commit = `lint-staged`, `gitleaks`, `pnpm typecheck` ; commit-msg = `commitlint` puis `pnpm test` (sauté pour le commit des tests d'acceptation) ; pre-push = refuse `main`, puis `pnpm typecheck`, `pnpm test`.
 
 Et quand :
 - la revue ne laisse aucun défaut critique ouvert ;
