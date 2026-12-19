@@ -4,7 +4,7 @@ paths:
 ---
 # general — naming and module boundaries
 
-- One folder per feature, kebab-case: `<feature>.service.ts`, `<feature>.schema.ts`, `<feature>.actions.ts`, `components/`; `<feature>.repository.ts` only for a query shared by several services or longer than a few lines (ADR 014).
+- One folder per feature, kebab-case: `<feature>.service.ts`, `<feature>.schema.ts`, `<feature>.actions.ts`, `components/`; `<feature>.repository.ts` as soon as a service reads or writes (ADR 020).
 - Files are kebab-case. Components are PascalCase, one exported component per file.
 - Service functions are verb + noun (`listIncidents`, `createIncident`); Server Actions are `<verb><Noun>Action` (`createIncidentAction`).
 - An input schema is `<x>InputSchema`, its type `type XInput = z.infer<typeof xInputSchema>`.

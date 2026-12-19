@@ -1,6 +1,6 @@
 # Stratégie de tests · CoproSignal
 
-Sources : PRD, `docs/stories.md` (critères d'acceptation), ADR 001–019 (notamment 003, 004, 011, 017),
+Sources : PRD, `docs/stories.md` (critères d'acceptation), ADR 001–020 (notamment 003, 004, 011, 017, 020),
 `AGENTS.local.md` › Project commands, `package.json`, `.husky/*`, `.lintstagedrc.json`.
 Arbitrée par l'humain le 2026-12-18. Le comment écrire un test : `tests.md` (même dossier) et le
 skill `testing-doctrine`.
@@ -30,7 +30,7 @@ Et quand :
 
 ## Règles à protéger
 
-Niveaux : **U** = unitaire pur (`*.rules.ts`) · **I** = intégration service sur Postgres réel, rôle `coprosignal_app` (règle + filtre CASL + RLS ensemble) · **A** = adaptateur, service mocké · **E2E** = Playwright, 1 scénario max par story.
+Niveaux : **U** = unitaire pur (`*.rules.ts`) · **S** = service, repository et intégrations mockés (ADR 020, `services.md`) · **I** = intégration sur Postgres réel, rôle `coprosignal_app`, justifiée par du SQL : politique d'accès, repository, auth (`policy.md`, `data.md`) · **A** = adaptateur, service mocké · **E2E** = Playwright, 1 scénario max par story.
 Fichiers : chemins selon les conventions (`src/features/<feature>/…`). Une règle, un seul niveau.
 
 ### Politique d'accès — un seul fichier, table de cas (`it.each`), niveau I
@@ -78,57 +78,57 @@ Couche de toutes les lignes P : politique d'accès (CASL + filtre SQL + RLS) · 
 | C03 | MCP : contenu utilisateur en champs de données, jamais dans la description d'outil (s50 AC6) | injection de prompt | outil MCP | A | `src/features/mcp/mcp-read-tools.test.ts` | à écrire |
 | C04 | MCP : outils exclus (devis, fusion, HP) absents ; résident sans outils d'écriture ; écriture journalisée canal MCP (s51 AC2-4) | action sensible via agent | outil MCP | A | `src/features/mcp/mcp-write-tools.test.ts` | à écrire |
 | C05 | Temps réel : abonnement refusé sur un incident invisible ; jamais de commentaire interne à un résident (s32 AC2, s33 AC3, s34 AC2) | fuite en push live | route temps réel | A | `src/app/api/realtime/…test.ts` | à écrire |
-| C06 | Email/push/SMS : contenu filtré selon les droits du destinataire (s63 AC2, s28 AC3, s36 AC5, s55 AC5, s31 AC5) | fuite par notification | service notifications | I | `src/features/notifications/notification-content.test.ts` | à écrire |
+| C06 | Email/push/SMS : contenu filtré selon les droits du destinataire (s63 AC2, s28 AC3, s36 AC5, s55 AC5, s31 AC5) | fuite par notification | service notifications | S | `src/features/notifications/notification-content.test.ts` | à écrire |
 
 ### Règles métier
 
 | # | Règle (source) | Si elle casse | Couche | Niveau | Fichier de test | État |
 |---|---|---|---|---|---|---|
 | R01 | Machine à états : transitions ouvertes exactement, les autres refusées ; chaque story ajoute ses lignes (s05 AC1, s16, s20 AC2, s22-24, s29, s37, s40) | statut incohérent | `incident-lifecycle.rules.ts` | U | `src/features/incidents/incident-lifecycle.rules.test.ts` | à écrire |
-| R02 | Changement de statut : commentaire obligatoire, historique enregistré (ancien, nouveau, auteur, date) (s05 AC2, AC4) | frise vide / non traçable | service | I | `src/features/incidents/update-incident-status.service.test.ts` | à écrire |
-| R03 | Inscription : code valide → résident rattaché ; lot de cet immeuble seulement ; code inconnu ou régénéré → aucun compte ; email déjà pris refusé (s01 AC1-4, s15 AC2) | comptes hors résidence | service | I | `src/features/residents/sign-up-resident.service.test.ts` | à écrire |
+| R02 | Changement de statut : commentaire obligatoire, historique enregistré (ancien, nouveau, auteur, date) (s05 AC2, AC4) | frise vide / non traçable | service | S | `src/features/incidents/update-incident-status.service.test.ts` | à écrire |
+| R03 | Inscription : code valide → résident rattaché ; lot de cet immeuble seulement ; code inconnu ou régénéré → aucun compte ; email déjà pris refusé (s01 AC1-4, s15 AC2) | comptes hors résidence | service | S | `src/features/residents/sign-up-resident.service.test.ts` | à écrire |
 | R04 | Identifiants faux → message générique ; déconnexion invalide la session (s01 AC6-7) | énumération / session zombie | auth | I | `src/server/auth/session.test.ts` | à écrire |
 | R05 | 2FA staff obligatoire, code faux/expiré refusé, résident sans 2FA, verrou 5 essais / 15 min (s07 AC1-5) | compte staff sans 2FA | auth | I | `src/server/auth/two-factor.test.ts` | à écrire |
 | R06 | Jetons à usage unique et durée limitée : reset 30 min + sessions fermées + 2FA conservé ; lien magique 15 min + 2FA ; invitations expirées/utilisées (s64, s25 AC2-3-5, s08 AC3, s12 AC1, s15 AC1, s18 AC2) | prise de compte | auth | I | `src/server/auth/tokens.test.ts` | à écrire |
 | R07 | Même message pour email inconnu (s64 AC2, s25 AC4) | énumération des comptes | auth | I | `src/server/auth/tokens.test.ts` | à écrire |
-| R08 | Signalement : champs obligatoires, rien d'enregistré sinon ; statut « Signalé » (s02 AC1, AC4) | incidents incomplets | service | I | `src/features/incidents/create-incident.service.test.ts` | à écrire |
+| R08 | Signalement : champs obligatoires, rien d'enregistré sinon ; statut « Signalé » (s02 AC1, AC4) | incidents incomplets | service | S | `src/features/incidents/create-incident.service.test.ts` | à écrire |
 | R09 | Fichiers : image ≤ 10 Mo, 1 à 5 photos, PDF ≤ 10 Mo, type vérifié (s02 AC5, s26 AC1-2, s22 AC2) | stockage saturé / fichier piégé | `attachment.rules.ts` | U | `src/features/attachments/attachment.rules.test.ts` | à écrire |
 | R10 | Aucune URL publique : lien signé, expiré refusé, clé modifiée refusée (s02 AC7) | fichier public | storage | U | `src/server/storage/signed-link.test.ts` | existe |
-| R11 | Résidence ≥ 1 immeuble ; code d'adhésion unique ; lot rattaché non supprimable (s09 AC1, AC5, AC6) | orphelins | service | I | `src/features/residences/residence.service.test.ts` | à écrire |
-| R12 | API Adresse : trouvée → enregistrée avec position ; introuvable ou panne → rien d'enregistré (s09 AC2-3) | adresse non validée en base | service + faux client | I | `src/features/residences/residence.service.test.ts` | à écrire |
-| R13 | Import CSV atomique, lignes en erreur listées, doublons signalés, `;` et encodage Excel (s10) | import partiel | service | I | `src/features/residences/import-units.service.test.ts` | à écrire |
-| R14 | Partie commune avec incidents : pas de suppression ni de changement de rattachement ; désactivée → plus proposée (s11 AC3-4) | **visibilité des incidents existants change** | service | I | `src/features/residences/common-area.service.test.ts` | à écrire |
-| R15 | Dernier gestionnaire d'une résidence / dernier admin : retrait et suppression refusés (s12 AC3, s65 AC4) | résidence orpheline | service | I | `src/features/managers/portfolio.service.test.ts` | à écrire |
-| R16 | Journal d'audit : rôle, 2FA reset, devis, conseil, support, écritures MCP (s12 AC5, s07 AC7, s23 AC5, s39 AC5, s46 AC5, s51 AC3) — chaque action dans le test de son service | contrainte PRD non tenue | services | I | dans le test de chaque service | à écrire |
+| R11 | Résidence ≥ 1 immeuble ; code d'adhésion unique ; lot rattaché non supprimable (s09 AC1, AC5, AC6) | orphelins | service | S | `src/features/residences/residence.service.test.ts` | à écrire |
+| R12 | API Adresse : trouvée → enregistrée avec position ; introuvable ou panne → rien d'enregistré (s09 AC2-3) | adresse non validée en base | service + faux client | S | `src/features/residences/residence.service.test.ts` | à écrire |
+| R13 | Import CSV atomique, lignes en erreur listées, doublons signalés, `;` et encodage Excel (s10) | import partiel | service | S | `src/features/residences/import-units.service.test.ts` | à écrire |
+| R14 | Partie commune avec incidents : pas de suppression ni de changement de rattachement ; désactivée → plus proposée (s11 AC3-4) | **visibilité des incidents existants change** | service | S | `src/features/residences/common-area.service.test.ts` | à écrire |
+| R15 | Dernier gestionnaire d'une résidence / dernier admin : retrait et suppression refusés (s12 AC3, s65 AC4) | résidence orpheline | service | S | `src/features/managers/portfolio.service.test.ts` | à écrire |
+| R16 | Journal d'audit : rôle, 2FA reset, devis, conseil, support, écritures MCP (s12 AC5, s07 AC7, s23 AC5, s39 AC5, s46 AC5, s51 AC3) — chaque action dans le test de son service | contrainte PRD non tenue | services | S | dans le test de chaque service | à écrire |
 | R17 | SIRET : format vérifié, facultatif pour un bénévole (s08 AC5-6) | — | `agency.rules.ts` | U | `src/features/agencies/agency.rules.test.ts` | à écrire |
 | R18 | Seuil ≥ 0 numérique (s13 AC2) | — | input schema | U | `src/features/residences/residence.input.test.ts` | à écrire |
-| R19 | Qualification : catégorie + priorité + nature obligatoires ; requalification sans changer de statut (s16 AC1-3) | tri/échéances faux | service | I | `src/features/incidents/qualify-incident.service.test.ts` | à écrire |
-| R20 | File : tri priorité décroissante puis ancienneté ; filtres combinés (s17 AC1, AC4) | urgences noyées | service | I | `src/features/incidents/list-manager-queue.service.test.ts` | à écrire |
-| R21 | Artisans proposés : actifs, métier ↔ catégorie, zone ; désactivé ou autre cabinet refusé (s19 AC1, AC5) | mauvais prestataire | service | I | `src/features/contractors/assign-contractor.service.test.ts` | à écrire |
-| R22 | Refus de mission : motif obligatoire, retour « Qualifié » ; relance 48 h une seule fois (`now` injecté) (s20 AC2-4) | relances en boucle | service + job | I | `src/features/contractors/mission.service.test.ts` | à écrire |
+| R19 | Qualification : catégorie + priorité + nature obligatoires ; requalification sans changer de statut (s16 AC1-3) | tri/échéances faux | service | S | `src/features/incidents/qualify-incident.service.test.ts` | à écrire |
+| R20 | File : tri priorité décroissante puis ancienneté ; filtres combinés (s17 AC1, AC4) | urgences noyées | repository | I | `src/features/incidents/incidents.repository.test.ts` | à écrire |
+| R21 | Artisans proposés : actifs, métier ↔ catégorie, zone ; désactivé ou autre cabinet refusé (s19 AC1, AC5) | mauvais prestataire | service | S | `src/features/contractors/assign-contractor.service.test.ts` | à écrire |
+| R22 | Refus de mission : motif obligatoire, retour « Qualifié » ; relance 48 h une seule fois (`now` injecté) (s20 AC2-4) | relances en boucle | service + job | S | `src/features/contractors/mission.service.test.ts` | à écrire |
 | R23 | Devis : seulement après acceptation ; TTC ≥ HT ≥ 0 (s22 AC1, AC3) | montants absurdes | `quote.rules.ts` | U | `src/features/quotes/quote.rules.test.ts` | à écrire |
-| R24 | Devis au-dessus du seuil signalé ; refus → « Assigné », nouveau dépôt possible (s23 AC2-3) | — | service | I | `src/features/quotes/review-quote.service.test.ts` | à écrire |
+| R24 | Devis au-dessus du seuil signalé ; refus → « Assigné », nouveau dépôt possible (s23 AC2-3) | — | service | S | `src/features/quotes/review-quote.service.test.ts` | à écrire |
 | R25 | Avis du conseil : 1 avis par membre, délai 5 j, majorité favorable/défavorable/égalité, mention « sans majorité » ; sans conseil → validation directe (s40 AC1-6) | devis validé contre le conseil | `quote-opinion.rules.ts` | U | `src/features/quotes/quote-opinion.rules.test.ts` | à écrire |
-| R26 | Rapport d'intervention : ≥ 1 photo « après » (s24 AC2) | — | service | I | `src/features/incidents/intervention-report.service.test.ts` | à écrire |
-| R27 | « Moi aussi » abonne sans créer d'incident (s27 AC3-4) | doublons | service | I | `src/features/incidents/follow-incident.service.test.ts` | à écrire |
-| R28 | Fusion : même PC, jamais privatif, source « Signalé », refus forgé ; abonnés + pièces + auteur rattachés (s29 AC1-2, AC4) | fusion qui ouvre une visibilité | service | I | `src/features/incidents/merge-incidents.service.test.ts` | à écrire |
-| R29 | Astreinte ∈ gestionnaires de la résidence ; téléphone valide (s30 AC2-3, s55 AC1) | SMS à un tiers | service + rules | I | `src/features/residences/on-call.service.test.ts` | à écrire |
-| R30 | Urgence : job SMS envoyé dans la transaction, réessai puis journal, jamais bloquant (s31 AC2, AC4) | signalement perdu | service + job | I | `src/features/incidents/emergency.service.test.ts` | à écrire |
-| R31 | Notifications : bons destinataires (auteur, désigné, abonnés, gestionnaire au refus), pas l'auteur de l'action, envoi asynchrone non bloquant (s63 AC1, AC3-4, s28 AC1-2, AC4, s55 AC3-4, AC6) | spam / statut bloqué | service | I | `src/features/notifications/notify-status-change.service.test.ts` | à écrire |
+| R26 | Rapport d'intervention : ≥ 1 photo « après » (s24 AC2) | — | service | S | `src/features/incidents/intervention-report.service.test.ts` | à écrire |
+| R27 | « Moi aussi » abonne sans créer d'incident (s27 AC3-4) | doublons | service | S | `src/features/incidents/follow-incident.service.test.ts` | à écrire |
+| R28 | Fusion : même PC, jamais privatif, source « Signalé », refus forgé ; abonnés + pièces + auteur rattachés (s29 AC1-2, AC4) | fusion qui ouvre une visibilité | service | S | `src/features/incidents/merge-incidents.service.test.ts` | à écrire |
+| R29 | Astreinte ∈ gestionnaires de la résidence ; téléphone valide (s30 AC2-3, s55 AC1) | SMS à un tiers | service + rules | S | `src/features/residences/on-call.service.test.ts` | à écrire |
+| R30 | Urgence : job SMS envoyé dans la transaction, réessai puis journal, jamais bloquant (s31 AC2, AC4) | signalement perdu | service + job | S | `src/features/incidents/emergency.service.test.ts` | à écrire |
+| R31 | Notifications : bons destinataires (auteur, désigné, abonnés, gestionnaire au refus), pas l'auteur de l'action, envoi asynchrone non bloquant (s63 AC1, AC3-4, s28 AC1-2, AC4, s55 AC3-4, AC6) | spam / statut bloqué | service | S | `src/features/notifications/notify-status-change.service.test.ts` | à écrire |
 | R32 | Préférences : email actif par défaut, SMS inactif par défaut, désactivé → rien envoyé (s35, s41 AC5, s55 AC2) | RGPD / spam | `preferences.rules.ts` | U | `src/features/notifications/preferences.rules.test.ts` | à écrire |
-| R33 | Push : appareil invalide supprimé, envoi aux autres poursuivi (s36 AC4) | envoi interrompu | service + faux FCM | I | `src/features/notifications/push.service.test.ts` | à écrire |
+| R33 | Push : appareil invalide supprimé, envoi aux autres poursuivi (s36 AC4) | envoi interrompu | service + faux FCM | S | `src/features/notifications/push.service.test.ts` | à écrire |
 | R34 | Confirmation / clôture auto 7 j / réouverture ≤ 15 j, jamais après HP, retour Assigné ou Qualifié (s37 AC1-5) | incident clos à tort | `incident-lifecycle.rules.ts` + job | U | `src/features/incidents/resolution.rules.test.ts` | à écrire |
 | R35 | Échéances 24 h / 72 h / 15 j ; relance quotidienne : seulement dépassements, exclut clos/fusionné/HP, aucun email si vide (s41 AC1-4) | relances fausses | rules + job | U | `src/features/incidents/target-delay.rules.test.ts` | à écrire |
 | R36 | Créneau : fin > début, pas dans le passé ; `.ics` valide (s42 AC4-5) | — | rules | U | `src/features/incidents/intervention-slot.rules.test.ts` | à écrire |
-| R37 | Exports AG : CSV et PDF = exactement l'ensemble filtré (s43 AC2-3) | historique faux en AG | service | I | `src/features/history/residence-history.service.test.ts` | à écrire |
-| R38 | Artisan multi-cabinet : un seul compte rattaché ; désactivation locale ; reprise des existants (s44 AC1, AC5-6, s59 AC4) | perte de missions | service | I | `src/features/contractors/contractor-agencies.service.test.ts` | à écrire |
-| R39 | Note : seulement après « Travaux faits », 1 à 5 (s45 AC1) | — | service | I | `src/features/contractors/rate-contractor.service.test.ts` | à écrire |
-| R40 | Purge RGPD : fichiers supprimés du stockage + métadonnées, textes effacés, liens auteur/abonnés retirés, champs d'historique gardés, jamais un incident non clos (`now` injecté) (s47 AC2-5) | RGPD non tenu / historique perdu | job + service | I | `src/features/retention/purge.service.test.ts` | à écrire |
-| R41 | Effacement résident : connexion impossible, données effacées, privatifs supprimés, PC anonymisées, liens retirés (s48 AC2-6, s55 AC7) | RGPD | service | I | `src/features/accounts/erase-resident.service.test.ts` | à écrire |
-| R42 | Effacement staff/artisan : documents gardés anonymisés, refus si mission ouverte, multi-cabinet (s65 AC2-3, AC5-6) | perte de devis | service | I | `src/features/accounts/erase-staff.service.test.ts` | à écrire |
-| R43 | Tableau de bord : valeurs = jeu de référence connu (s49 AC3) | pilotage faux | service | I | `src/features/dashboard/agency-dashboard.service.test.ts` | à écrire |
+| R37 | Exports AG : CSV et PDF = exactement l'ensemble filtré (s43 AC2-3) | historique faux en AG | repository | I | `src/features/history/history.repository.test.ts` | à écrire |
+| R38 | Artisan multi-cabinet : un seul compte rattaché ; désactivation locale ; reprise des existants (s44 AC1, AC5-6, s59 AC4) | perte de missions | repository | I | `src/features/contractors/contractors.repository.test.ts` | à écrire |
+| R39 | Note : seulement après « Travaux faits », 1 à 5 (s45 AC1) | — | service | S | `src/features/contractors/rate-contractor.service.test.ts` | à écrire |
+| R40 | Purge RGPD : fichiers supprimés du stockage + métadonnées, textes effacés, liens auteur/abonnés retirés, champs d'historique gardés, jamais un incident non clos (`now` injecté) (s47 AC2-5) | RGPD non tenu / historique perdu | repository | I | `src/features/retention/retention.repository.test.ts` | à écrire |
+| R41 | Effacement résident : connexion impossible, données effacées, privatifs supprimés, PC anonymisées, liens retirés (s48 AC2-6, s55 AC7) | RGPD | service | S | `src/features/accounts/erase-resident.service.test.ts` | à écrire |
+| R42 | Effacement staff/artisan : documents gardés anonymisés, refus si mission ouverte, multi-cabinet (s65 AC2-3, AC5-6) | perte de devis | service | S | `src/features/accounts/erase-staff.service.test.ts` | à écrire |
+| R43 | Tableau de bord : valeurs = jeu de référence connu (s49 AC3) | pilotage faux | repository | I | `src/features/dashboard/dashboard.repository.test.ts` | à écrire |
 | R44 | Suggestion : mots-clés → catégorie, aucune correspondance → rien, hors liste ignorée (s52 AC1, AC3-4) | — | rules | U | `src/features/suggestions/keyword-suggestion.rules.test.ts` | à écrire |
-| R45 | LLM : timeout 5 s, panne ou réponse invalide → repli mots-clés, jamais bloquant ; urgence suggérée hors liste ignorée (s62 AC2-4, s60 AC4) | signalement bloqué | intégration + faux client | I | `src/features/suggestions/llm-suggestion.service.test.ts` | à écrire |
+| R45 | LLM : timeout 5 s, panne ou réponse invalide → repli mots-clés, jamais bloquant ; urgence suggérée hors liste ignorée (s62 AC2-4, s60 AC4) | signalement bloqué | intégration + faux client | S | `src/features/suggestions/llm-suggestion.service.test.ts` | à écrire |
 | R46 | Photo envoyée au modèle sans URL publique (s53 AC3) | photo de logement exposée | intégration | A | `src/features/suggestions/llm-suggestion.service.test.ts` | à écrire |
 | R47 | Secret du tick des jobs (ADR 017) | jobs déclenchables par tous | route | U | `src/server/jobs/tick.test.ts` | existe |
 

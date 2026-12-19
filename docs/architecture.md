@@ -6,7 +6,7 @@ Nouveau projet, construit par `/ztp-architect` le 2026-12-10 à partir de `docs/
 ## Stack
 | Brique | Choix | ADR |
 |---|---|---|
-| Architecture | monolithe full-stack Next.js, organisé par feature ; la couche métier porte l'autorisation ; service obligatoire, repository à la demande | [001](decisions/001-feature-monolith.md), [014](decisions/014-feature-layers.md) |
+| Architecture | monolithe full-stack Next.js, organisé par feature ; la couche métier porte l'autorisation ; service obligatoire, repository dès que le service lit ou écrit | [001](decisions/001-feature-monolith.md), [020](decisions/020-repository-per-data-service.md) (remplace [014](decisions/014-feature-layers.md)) |
 | Front | Next.js 16.5 (App Router), React 19, TypeScript strict, Tailwind 4, shadcn/ui (`base-nova`, Base UI), manifeste PWA | [002](decisions/002-frontend-stack.md) |
 | Authentification | Better Auth (installé par s01 ; 2FA en s07, lien magique en s25, `@better-auth/mcp` en s50 ; `bearer` pour un futur client natif) | [003](decisions/003-authentication.md) |
 | Autorisation | CASL dans la couche métier (installé par s03), et RLS par cabinet en second filet (`withAgency`, rôles d'exécution) | [004](decisions/004-authorization.md) |
@@ -27,7 +27,7 @@ Non choisis, tranchés dans leur story (rien n'est installé avant) : fournisseu
 | Chemin | Rôle |
 |---|---|
 | `src/app/` | Vue : routes, layouts, pages, route handlers (Next.js). Aucune règle métier, aucun accès direct à la base |
-| `src/features/<feature>/` | Un dossier par feature métier, créé par les stories : `<feature>.service.ts` (couche métier, autorisation et requêtes), `<feature>.repository.ts` à la demande (requête partagée ou complexe, ADR 014), `<feature>.schema.ts` (tables Drizzle), `<feature>.actions.ts` (Server Actions), `components/` (UI de la feature) |
+| `src/features/<feature>/` | Un dossier par feature métier, créé par les stories : `<feature>.service.ts` (couche métier, autorisation, transaction), `<feature>.repository.ts` (requêtes Drizzle sur le `tx`, dès que le service lit ou écrit, ADR 020), `<feature>.schema.ts` (tables Drizzle), `<feature>.actions.ts` (Server Actions), `components/` (UI de la feature) |
 | `src/components/ui/` | Composants shadcn/ui (générés par la CLI shadcn) |
 | `src/lib/` | Utilitaires partagés client et serveur (`cn`) |
 | `src/server/db/` | Client Drizzle, index du schéma, rôles d'exécution, `withAgency`, policy RLS, seed |
@@ -40,7 +40,7 @@ Non choisis, tranchés dans leur story (rien n'est installé avant) : fournisseu
 | `e2e/` | Specs Playwright |
 
 ## Patterns & conventions
-Chaîne d'appel : page, Server Action, route handler, outil MCP ou job → **service de la feature** (validation Zod, contrôle CASL, transaction `withAgency`, requêtes Drizzle sur le `tx`) → **repository** seulement quand une requête est partagée ou complexe ([ADR 014](decisions/014-feature-layers.md)). Le service reçoit un `Actor`, jamais une requête ni un cookie. La version applicable est dans `AGENTS.local.md`, section « Project conventions », et dans les règles de zone de `.claude/rules/`.
+Chaîne d'appel : page, Server Action, route handler, outil MCP ou job → **service de la feature** (validation Zod, contrôle CASL, transaction `withAgency`) → **repository** (requêtes Drizzle sur le `tx`, sans règle métier, [ADR 020](decisions/020-repository-per-data-service.md)). Le service reçoit un `Actor`, jamais une requête ni un cookie. La version applicable est dans `AGENTS.local.md`, section « Project conventions », et dans les règles de zone de `.claude/rules/`.
 
 ## Data model
 Aucune table métier pour l'instant : chaque story crée les siennes. Chaque table métier porte `agency_id` (uuid). Elle est déclarée avec `.enableRLS()` et `agencyIsolationPolicy()`, et une migration personnalisée la passe en `FORCE ROW LEVEL SECURITY`.

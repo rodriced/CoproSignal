@@ -25,7 +25,14 @@ nouvelle table) : aucun fichier correspondant n'a alors été lu, donc rien ne s
 | données | `03-data/db.md` | tu touches au client, aux rôles, à `withAgency`, à un repository ou à une migration |
 | données | `03-data/schema.md` | tu ajoutes ou modifies une table |
 | données | `03-data/storage.md` | tu stockes, sers ou supprimes un fichier |
-| tests | `04-tests/tests.md` | tu écris un test unitaire, d'intégration ou end-to-end |
+| tests | `04-tests/tests.md` | tu écris un test, quel qu'il soit (nommage `AC<n> — …`, tests d'abord et figés, budget, commandes) — `**/*.test.ts`, `**/*.test.tsx`, `**/e2e/**` |
+| tests | `04-tests/policy.md` | tu ajoutes un cas à la matrice des rôles — `**/src/server/auth/access-policy.test.ts`, `**/src/server/auth/ability*.ts` |
+| tests | `04-tests/rules.md` | tu testes une fonction pure — `**/*.rules.test.ts`, `**/src/lib/**/*.test.ts`, `**/src/server/storage/signed-link.test.ts` |
+| tests | `04-tests/services.md` | tu testes une règle métier d'un service, repository mocké — `**/*.service.test.ts` |
+| tests | `04-tests/data.md` | tu testes une clause SQL sur Postgres — `**/*.repository.test.ts`, `**/src/server/db/**/*.test.ts` |
+| tests | `04-tests/adapters.md` | tu testes une Server Action, un route handler, un outil MCP ou un handler de job — `**/*.actions.test.ts`, `**/src/app/**/route.test.ts`, `**/src/features/mcp/**/*.test.ts`, `**/src/server/jobs/**/*.test.ts` |
+| tests | `04-tests/integrations.md` | tu testes une intégration externe ou son faux — `**/src/server/integrations/**/*.test.ts` |
+| tests | `04-tests/e2e.md` | tu écris la spec end-to-end d'une story — `**/e2e/**` |
 
 Combinaisons fréquentes : un champ de formulaire → `forms.md` + `services.md` ; une table →
 `schema.md` + `db.md` ; une erreur affichée → `errors.md` + `components.md`.
@@ -34,12 +41,13 @@ Combinaisons fréquentes : un champ de formulaire → `forms.md` + `services.md`
 
 - **Nouvelle page de lecture** : `routes.md` (URL, groupe, page fine, lecture directe, cache)
   → `auth.md` (`requireActor()`) → `services.md` (service `list…`/`get…`, CASL) → `db.md`
-  (repository si la requête est partagée ou longue) → `components.md` → `i18n-format.md`
-  (dates, statuts) → `errors.md` (`notFound()`) → `tests.md`.
+  (repository sur le `tx`, ADR 020) → `components.md` → `i18n-format.md` (dates, statuts) →
+  `errors.md` (`notFound()`) → `tests.md` + `services.md` / `data.md` de `04-tests/`.
 - **Nouveau formulaire** : `forms.md` (`*.input.ts`, Conform, `ActionResult`) → `naming.md`
   (`<verbe><Nom>Action`) → `services.md` (revalidation Zod, CASL, `withAgency`) →
   `errors.md` (`toActionResult()`) → `components.md` (feuille `"use client"`) → `schema.md`
-  si une table change → `tests.md`.
+  si une table change → `tests.md` + `services.md` de `04-tests/`.
 - **Nouveau job** : `jobs.md` (queue, envoi dans la transaction, handler → service,
   idempotence) → `services.md` (le service appelé par le handler) → `integrations.md` s'il
-  envoie un email → `logging.md` (ids seulement) → `tests.md` (`now` injecté).
+  envoie un email → `logging.md` (ids seulement) → `tests.md` (`now` injecté) + `adapters.md`
+  et `data.md` de `04-tests/` (handler, idempotence).

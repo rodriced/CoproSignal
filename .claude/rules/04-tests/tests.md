@@ -4,13 +4,14 @@ paths:
   - "**/*.test.tsx"
   - "**/e2e/**"
 ---
-# tests — Vitest and Playwright, by layer
+# tests — common rules, Vitest and Playwright
 
-- A unit or integration test sits next to the file it tests: `<file>.test.ts`. Service tests run against the real local Postgres, through the runtime role `coprosignal_app` (they cover the rule, the CASL filter and RLS together); only adapter tests (actions, route handlers, MCP tools, job handlers) mock the service.
-- Test by layer: `<feature>.rules.ts` → pure unit test; service → real Postgres; Server Action or route handler → only when it translates something (service mocked); React component → no unit test, the screen is covered end-to-end and by the UI check.
-- An acceptance test names its criterion: `it("AC1 — …")` (Vitest) or `test("AC1 — …")` (Playwright), one per criterion.
-- Time-dependent rules are tested with an injected `now`, never by waiting.
-- End-to-end specs live in `e2e/<story-id>.spec.ts`, use accounts from the seed, and run against a release build (`pnpm test:e2e`); `e2e/smoke.spec.ts` is the ship smoke test.
-- Focused run: `pnpm vitest run <files>`.
+- One test per acceptance criterion, named after it: `it("AC1 — …")` (Vitest) or `test("AC1 — …")` (Playwright).
+- Tests first: written before the code, proven red on their assertion, reviewed (`Test validation: agent`), then frozen in `test(<id>): acceptance tests`. A frozen test is never edited, skipped, loosened or deleted during the code phase; a test believed wrong stops the work.
+- Budget: `Test budget: 25` per story (`AGENTS.local.md`); a plan never raises it, a story that needs more stops. Each case of an `it.each` counts as one test.
+- One rule, one layer — `strategie.md` (same folder) says which. Layer rules: `policy.md` (access policy), `rules.md` (pure functions), `services.md` (services, repository mocked), `data.md` (repositories, real Postgres), `adapters.md` (actions, routes, MCP tools, job handlers), `integrations.md` (external providers), `e2e.md` (end-to-end).
+- Time-dependent rules take an injected `now`; never wait, never read the clock in a test.
+- A unit or integration test sits next to the file it tests: `<file>.test.ts`.
+- Commands: focused run `pnpm vitest run {files}` (e.g. `pnpm vitest run src/features/incidents/incident-lifecycle.rules.test.ts src/features/incidents/incidents.service.test.ts`), after each task; full suite `pnpm test`, once at the end of the story; end-to-end `pnpm test:e2e`, at ship only (one spec: `pnpm test:e2e e2e/<id>.spec.ts` — a Playwright file filter, not a manifest command).
 
 Anchor: src/server/storage/signed-link.test.ts, e2e/smoke.spec.ts
