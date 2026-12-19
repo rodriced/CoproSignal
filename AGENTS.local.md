@@ -124,6 +124,9 @@ E2E tool:           playwright
 ```
 Package manager:   pnpm
 Test:              pnpm test
+Test unit:         pnpm test:unit
+Test integration:  pnpm test:integration
+Test reset:        pnpm test:db:reset
 Test focused:      pnpm vitest run {files}
 Typecheck:         pnpm typecheck
 E2E:               pnpm test:e2e
