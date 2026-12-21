@@ -8,6 +8,7 @@ import {
   noteIdInputSchema,
   type CreateNoteInput,
   type NoteIdInput,
+  type UpdateNoteInput,
 } from "./notes.input";
 import { insertNote, selectNote, selectNotes } from "./notes.repository";
 import type { Note } from "./notes.schema";
@@ -44,4 +45,26 @@ export async function createNote(ctx: Ctx, input: CreateNoteInput): Promise<Note
       agencyId: ctx.actor.agencyId,
     }),
   );
+}
+
+// Skeletons (acceptance tests): no logic yet.
+/* eslint-disable @typescript-eslint/no-unused-vars -- skeleton parameters, replaced by the code phase */
+export async function updateNote(_ctx: Ctx, _input: UpdateNoteInput): Promise<Note | undefined> {
+  return undefined;
+}
+
+export async function publishNote(_ctx: Ctx, _input: NoteIdInput, _now: Date): Promise<Note | undefined> {
+  return undefined;
+}
+
+export async function unpublishNote(_ctx: Ctx, _input: NoteIdInput): Promise<Note | undefined> {
+  return undefined;
+}
+
+export async function archiveNote(_ctx: Ctx, _input: NoteIdInput): Promise<Note | undefined> {
+  return undefined;
+}
+
+export async function deleteNote(_ctx: Ctx, _input: NoteIdInput): Promise<Note | undefined> {
+  return undefined;
 }

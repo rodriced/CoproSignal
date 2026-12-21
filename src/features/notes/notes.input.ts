@@ -10,3 +10,6 @@ export type CreateNoteInput = z.infer<typeof createNoteInputSchema>;
 
 export const noteIdInputSchema = z.object({ id: z.uuid() });
 export type NoteIdInput = z.infer<typeof noteIdInputSchema>;
+
+export const updateNoteInputSchema = createNoteInputSchema.extend({ id: z.uuid() });
+export type UpdateNoteInput = z.infer<typeof updateNoteInputSchema>;
