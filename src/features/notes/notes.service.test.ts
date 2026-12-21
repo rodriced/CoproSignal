@@ -5,13 +5,7 @@ import { ConflictError, NotFoundError, ValidationError } from "@/server/errors";
 import type { NoteStatus } from "./notes.rules";
 import type { Note } from "./notes.schema";
 import { deleteNoteById, insertNote, selectNoteForUpdate, updateNoteById } from "./notes.repository";
-import {
-  createNote,
-  deleteNote,
-  publishNote,
-  unpublishNote,
-  updateNote,
-} from "./notes.service";
+import { createNote, deleteNote, publishNote, unpublishNote, updateNote } from "./notes.service";
 
 vi.mock("./notes.repository");
 vi.mock("@/server/db/tenant", async (importOriginal) => ({

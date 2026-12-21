@@ -35,7 +35,9 @@ describe("notes repository", () => {
       insertNote(tx, { id, agencyId: agencyA, authorId: randomUUID(), title: "T", body: "B" }),
     );
 
-    expect(await withAgency(db, agencyB, (tx) => updateNoteById(tx, id, { title: "Hijacked" }))).toBeUndefined();
+    expect(
+      await withAgency(db, agencyB, (tx) => updateNoteById(tx, id, { title: "Hijacked" })),
+    ).toBeUndefined();
     expect(await withAgency(db, agencyB, (tx) => deleteNoteById(tx, id))).toBeUndefined();
     expect(await withAgency(db, agencyA, (tx) => selectNote(tx, id))).toMatchObject({ id, title: "T" });
 

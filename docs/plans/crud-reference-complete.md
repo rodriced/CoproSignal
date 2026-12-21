@@ -25,7 +25,7 @@ Complete the reference CRUD `Note` (merged in #8) with update, publish/unpublish
 - AC11 — unpublish returns a published note to `draft` with `published_at` cleared; unpublishing a draft is refused, nothing written. Service test.
 - AC8 — delete removes the note; deleting an unknown id → `NotFoundError`. Service test.
 - AC9 — update and delete of another agency's note touch 0 rows (RLS on `UPDATE`/`DELETE`). Repository test, real Postgres.
-- AC10 — unknown note id → HTTP 404 on detail and edit pages. Checked in verification (HTTP status), no extra E2E scenario.
+- AC10 — unknown note id → French not-found page with `noindex`. **Human decision (2026-12-21): HTTP status stays 200** (Cache Components sends the shell before the lookup; a real 404 needs the Proxy). Missing and other-agency ids answer identically, so nothing leaks. Project-wide choice deferred to an ADR when incidents (s02/s03) meet the same issue.
 
 ## Files
 - `src/features/notes/`: `notes.rules.ts` (add published → draft; the frozen AC3 test stays valid), `notes.input.ts`, `notes.repository.ts`, `notes.service.ts`, `notes.actions.ts`, `notes.service.test.ts`, `notes.repository.test.ts`; `components/` (`note-form.tsx` reused for edit, new `note-actions.tsx` client leaf, `note-detail.tsx`)
@@ -49,6 +49,6 @@ Focused `pnpm vitest run {files}` per task; once at the end: `pnpm test`, `pnpm 
 2. [x] Acceptance tests AC6–AC9 and AC11 (+ skeletons), proven red, committed `test(crud-reference-complete): acceptance tests`
 3. [x] Input schemas, repository (`updateNoteById`, `deleteNoteById`, select for update), services (`updateNote`, `publishNote`, `unpublishNote`, `archiveNote`, `deleteNote`)
 4. [x] Actions, edit page, `note-actions.tsx`, `data-testid` on the new buttons
-5. [ ] Real 404 for unknown ids (AC10)
+5. [x] Not-found page for unknown ids (AC10: 200 + noindex, human decision)
 6. [x] Update `docs/reference/crud.md`
 7. [x] Full verification, UI check, verification record
