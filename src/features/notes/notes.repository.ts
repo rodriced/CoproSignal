@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import type { Transaction } from "@/server/db/client";
 import { notes, type NewNote, type Note } from "./notes.schema";
 
@@ -19,20 +19,28 @@ export async function insertNote(tx: Transaction, values: NewNote): Promise<Note
   return note;
 }
 
-// Skeletons (acceptance tests): no logic yet.
-/* eslint-disable @typescript-eslint/no-unused-vars -- skeleton parameters, replaced by the code phase */
-export async function selectNoteForUpdate(_tx: Transaction, _id: string): Promise<Note | undefined> {
-  return undefined;
+/** Locks the row for the rest of the transaction: the status read is the one the update replaces. */
+export async function selectNoteForUpdate(tx: Transaction, id: string): Promise<Note | undefined> {
+  const [note] = await tx.select().from(notes).where(eq(notes.id, id)).for("update");
+  return note;
 }
 
+/** Undefined when no visible row matches: missing, or of another agency (RLS). */
 export async function updateNoteById(
-  _tx: Transaction,
-  _id: string,
-  _values: Partial<Pick<NewNote, "title" | "body" | "status" | "publishedAt">>,
+  tx: Transaction,
+  id: string,
+  values: Partial<Pick<NewNote, "title" | "body" | "status" | "publishedAt">>,
 ): Promise<Note | undefined> {
-  return undefined;
+  const [note] = await tx
+    .update(notes)
+    .set({ ...values, updatedAt: sql`now()` })
+    .where(eq(notes.id, id))
+    .returning();
+  return note;
 }
 
-export async function deleteNoteById(_tx: Transaction, _id: string): Promise<Note | undefined> {
-  return undefined;
+/** Undefined when no visible row matches: missing, or of another agency (RLS). */
+export async function deleteNoteById(tx: Transaction, id: string): Promise<Note | undefined> {
+  const [note] = await tx.delete(notes).where(eq(notes.id, id)).returning();
+  return note;
 }
