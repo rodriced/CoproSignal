@@ -32,6 +32,7 @@ const messages: Record<string, string> = {
   "validation.invalid": "Le formulaire contient des erreurs.",
   "note.not_found": "Cette note est introuvable.",
   "note.invalid_transition": "Ce changement de statut n'est pas possible.",
+  "note.not_editable": "Seule une note en brouillon peut être modifiée.",
 };
 
 const fieldMessages: Record<string, string> = {

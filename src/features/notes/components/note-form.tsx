@@ -2,16 +2,18 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { createNoteAction } from "../notes.actions";
+import { createNoteAction, updateNoteAction } from "../notes.actions";
 
 const field = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
 
-export function NoteForm() {
-  const [result, action, pending] = useActionState(createNoteAction, null);
+/** Creates a note, or edits `note` when given (a draft: the edit page shows nothing else). */
+export function NoteForm({ note }: { note?: { id: string; title: string; body: string } }) {
+  const [result, action, pending] = useActionState(note ? updateNoteAction : createNoteAction, null);
   const fieldErrors = result?.ok === false ? result.fieldErrors : undefined;
 
   return (
     <form action={action} noValidate className="flex flex-col gap-4">
+      {note && <input type="hidden" name="id" value={note.id} />}
       <div className="flex flex-col gap-1">
         <label htmlFor="note-title" className="text-sm font-medium">
           Titre
@@ -20,6 +22,7 @@ export function NoteForm() {
           id="note-title"
           name="title"
           data-testid="note-title-input"
+          defaultValue={note?.title}
           aria-invalid={fieldErrors?.title ? true : undefined}
           aria-describedby={fieldErrors?.title ? "note-title-error" : undefined}
           className={field}
@@ -39,6 +42,7 @@ export function NoteForm() {
           name="body"
           rows={6}
           data-testid="note-body-input"
+          defaultValue={note?.body}
           aria-invalid={fieldErrors?.body ? true : undefined}
           aria-describedby={fieldErrors?.body ? "note-body-error" : undefined}
           className={field}

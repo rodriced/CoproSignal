@@ -1,8 +1,9 @@
 import { formatDateTime } from "@/lib/format";
 import type { Note } from "../notes.schema";
+import { NoteActions } from "./note-actions";
 import { noteStatusLabel } from "./note-status";
 
-export function NoteDetail({ note }: { note: Pick<Note, "title" | "body" | "status" | "updatedAt"> }) {
+export function NoteDetail({ note }: { note: Pick<Note, "id" | "title" | "body" | "status" | "updatedAt"> }) {
   return (
     <article className="flex flex-col gap-3">
       <h1 data-testid="note-title" className="text-2xl font-semibold">
@@ -13,6 +14,7 @@ export function NoteDetail({ note }: { note: Pick<Note, "title" | "body" | "stat
         {formatDateTime(note.updatedAt)}
       </p>
       <p className="whitespace-pre-line">{note.body}</p>
+      <NoteActions noteId={note.id} status={note.status} />
     </article>
   );
 }
