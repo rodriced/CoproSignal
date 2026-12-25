@@ -175,6 +175,11 @@ La doctrine exige un test par AC : chaque ligne ci-dessous devient, dans le plan
 
 ## Test humain
 
+- Signalement d'un incident sur mobile (s02), avant chaque livraison à partir de celle de s02.
+  - **Écran** : le formulaire de signalement, puis « Mes incidents », sur mon téléphone, connecté en Marie (compte du seed).
+  - **Ce que je fais** : je signale une fuite dans une partie commune, avec une photo prise sur le moment, puis je recharge « Mes incidents ».
+  - **Ce que je regarde** : l'appareil photo s'ouvre et la photo est la bonne, dans le bon sens ; le clavier ne cache ni le champ en cours ni le bouton d'envoi ; je comprends tout de suite que le signalement est parti ; l'incident est toujours dans la liste après rechargement.
+  - **Échec** : un seul de ces points manque → je ne livre pas, j'ouvre un ticket.
 - Envoi du SMS d'urgence en moins de 30 s (s31 AC2), sur l'URL déployée, à la livraison de s31.
 - Notification push reçue sur un appareil réel, après autorisation dans la PWA (s36), à la livraison de s36.
 - Reconnexion du temps réel après une coupure réseau (s32 AC3), à la livraison de s32.
